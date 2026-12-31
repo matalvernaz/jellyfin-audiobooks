@@ -1,6 +1,6 @@
 # Jellyfin, with audiobooks and podcasts
 
-An experimental fork of the [Jellyfin](https://github.com/jellyfin/jellyfin) server. It is not made or supported by the Jellyfin project. Please report anything wrong with it [here](https://github.com/matalvernaz/jellyfin-audiobooks/issues), not to them.
+An experimental fork of the [Jellyfin](https://github.com/jellyfin/jellyfin) server. It is not made or supported by the Jellyfin project. Most of the code it adds was written with AI (Claude), then tested and run on the home server it was made for. Please report anything wrong with it [here](https://github.com/matalvernaz/jellyfin-audiobooks/issues), not to them.
 
 It follows Jellyfin's development branch, which will become version 13 and has not been released yet. The last state of this fork on Jellyfin 12.x is commit [86d58f1](https://github.com/matalvernaz/jellyfin-audiobooks/tree/86d58f1bc6). What it adds:
 
