@@ -219,7 +219,7 @@ namespace Jellyfin.Providers.Tests.Podcasts
 
             Assert.True(System.Text.Encoding.UTF8.GetByteCount(folder) <= 200);
             Assert.StartsWith(folder, paragraph, StringComparison.Ordinal);
-            Assert.False(folder.EndsWith(' ') || folder.EndsWith('.'));
+            Assert.False(folder.EndsWith(' ', StringComparison.Ordinal) || folder.EndsWith('.', StringComparison.Ordinal));
             Assert.Equal(new string('é', 100), PodcastFileNames.Folder(new string('é', 150)));
             Assert.Equal("Mission to Zyxx", PodcastFileNames.Folder("  Mission to Zyxx. "));
             Assert.Equal(string.Empty, PodcastFileNames.Folder(null));

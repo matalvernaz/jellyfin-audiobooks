@@ -8,9 +8,11 @@ using MediaBrowser.Controller.Devices;
 using MediaBrowser.Controller.Drawing;
 using MediaBrowser.Controller.Dto;
 using MediaBrowser.Controller.Entities;
+using MediaBrowser.Controller.Entities.Audio;
 using MediaBrowser.Controller.Entities.TV;
 using MediaBrowser.Controller.Events;
 using MediaBrowser.Controller.Library;
+using MediaBrowser.Model.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
@@ -69,6 +71,40 @@ public sealed class RewatchPlayStateTests : IDisposable
         Assert.True(data.LastPlayedDate > _previousPlayDate);
     }
 
+    /// <summary>An hour-long episode left after two minutes is one to carry on with: a play counted at its start, and no skip.</summary>
+    [Fact]
+    public async Task PodcastEpisodeLeftEarly_IsAPlayAndNotASkip()
+    {
+        var data = new UserItemData { Key = "podcast" };
+        await using var sessionManager = CreateSessionManager(data);
+        var user = new User("test", "default", "default");
+        var episode = new PodcastEpisode { Id = Guid.NewGuid(), RunTimeTicks = TimeSpan.TicksPerHour };
+
+        Invoke(sessionManager, "OnPlaybackStart", user, episode);
+        Assert.Equal(1, data.PlayCount);
+
+        Invoke(sessionManager, "OnPlaybackStopped", user, episode, 2 * TimeSpan.TicksPerMinute, false);
+        Assert.Equal(1, data.PlayCount);
+        Assert.Equal(0, data.SkipCount);
+        Assert.Null(data.LastSkippedDate);
+    }
+
+    /// <summary>A song left as early is a skip, and not a play.</summary>
+    [Fact]
+    public async Task SongLeftEarly_IsASkipAndNotAPlay()
+    {
+        var data = new UserItemData { Key = "song" };
+        await using var sessionManager = CreateSessionManager(data);
+        var user = new User("test", "default", "default");
+        var song = new Audio { Id = Guid.NewGuid(), RunTimeTicks = TimeSpan.TicksPerHour };
+
+        Invoke(sessionManager, "OnPlaybackStart", user, song);
+        Invoke(sessionManager, "OnPlaybackStopped", user, song, 2 * TimeSpan.TicksPerMinute, false);
+
+        Assert.Equal(0, data.PlayCount);
+        Assert.Equal(1, data.SkipCount);
+    }
+
     private static Emby.Server.Implementations.Session.SessionManager CreateSessionManager(UserItemData data)
     {
         var userDataManager = new Mock<IUserDataManager>();
@@ -84,7 +120,7 @@ public sealed class RewatchPlayStateTests : IDisposable
             NullLogger<Emby.Server.Implementations.Session.SessionManager>.Instance,
             Mock.Of<IEventManager>(),
             userDataManager.Object,
-            Mock.Of<IServerConfigurationManager>(),
+            Mock.Of<IServerConfigurationManager>(m => m.Configuration == new ServerConfiguration()),
             Mock.Of<ILibraryManager>(),
             Mock.Of<IUserManager>(),
             Mock.Of<IMusicManager>(),

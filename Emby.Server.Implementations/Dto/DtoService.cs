@@ -124,7 +124,7 @@ namespace Emby.Server.Implementations.Dto
         private readonly IMediaSourceManager _mediaSourceManager;
         private readonly Lazy<ILiveTvManager> _livetvManagerFactory;
 
-        private readonly ITrickplayManager _trickplayManager;
+        private readonly ITrickplayManager _trickPlayManager;
         private readonly IChapterManager _chapterManager;
 
         public DtoService(
@@ -137,7 +137,7 @@ namespace Emby.Server.Implementations.Dto
             IApplicationHost appHost,
             IMediaSourceManager mediaSourceManager,
             Lazy<ILiveTvManager> livetvManagerFactory,
-            ITrickplayManager trickplayManager,
+            ITrickplayManager trickPlayManager,
             IChapterManager chapterManager)
         {
             _logger = logger;
@@ -149,7 +149,7 @@ namespace Emby.Server.Implementations.Dto
             _appHost = appHost;
             _mediaSourceManager = mediaSourceManager;
             _livetvManagerFactory = livetvManagerFactory;
-            _trickplayManager = trickplayManager;
+            _trickPlayManager = trickPlayManager;
             _chapterManager = chapterManager;
         }
 
@@ -454,7 +454,7 @@ namespace Emby.Server.Implementations.Dto
             if (item is IHasMediaSources
                 && options.ContainsField(ItemFields.MediaSources))
             {
-                dto.MediaSources = _mediaSourceManager.GetStaticMediaSources(item, true, user).ToArray();
+                dto.MediaSources = _mediaSourceManager.GetStaticMediaSources(item, user).ToArray();
 
                 NormalizeMediaSourceContainers(dto);
             }
@@ -669,7 +669,9 @@ namespace Emby.Server.Implementations.Dto
                         // Use pre-fetched user data
                         dto.UserData = GetUserItemDataDto(userData, item.Id);
                         (int Played, int Total)? precomputed = playedCountBatch is not null
-                            && playedCountBatch.TryGetValue(item.Id, out var counts) ? counts : null;
+                            && playedCountBatch.TryGetValue(item.Id, out var counts)
+                                ? counts
+                                : null;
                         item.FillUserDataDtoValues(dto.UserData, userData, dto, user, options, precomputed);
                     }
                     else
@@ -752,7 +754,10 @@ namespace Emby.Server.Implementations.Dto
                 PlayCount = data.PlayCount,
                 Rating = data.Rating,
                 Played = data.Played,
+                PartiallyPlayed = data.PartiallyPlayed,
                 LastPlayedDate = data.LastPlayedDate,
+                SkipCount = data.SkipCount,
+                LastSkippedDate = data.LastSkippedDate,
                 ItemId = itemId,
                 Key = data.Key
             };
@@ -1322,7 +1327,7 @@ namespace Emby.Server.Implementations.Dto
 
             if (options.ContainsField(ItemFields.Path))
             {
-                dto.Path = GetMappedPath(item, owner);
+                dto.Path = item.Path;
             }
 
             if (options.ContainsField(ItemFields.EnableMediaSourceDisplay))
@@ -1538,8 +1543,8 @@ namespace Emby.Server.Implementations.Dto
 
                 if (options.ContainsField(ItemFields.Trickplay))
                 {
-                    var trickplay = _trickplayManager.GetTrickplayManifest(item).GetAwaiter().GetResult();
-                    dto.Trickplay = trickplay.ToDictionary(
+                    var trickPlay = _trickPlayManager.GetTrickplayManifest(item).GetAwaiter().GetResult();
+                    dto.Trickplay = trickPlay.ToDictionary(
                         mediaStream => mediaStream.Key,
                         mediaStream => mediaStream.Value.ToDictionary(
                             width => width.Key,
@@ -1596,7 +1601,7 @@ namespace Emby.Server.Implementations.Dto
                     }
                     else
                     {
-                        mediaStreams = _mediaSourceManager.GetStaticMediaSources(item, true)[0].MediaStreams.ToArray();
+                        mediaStreams = _mediaSourceManager.GetStaticMediaSources(item)[0].MediaStreams.ToArray();
                     }
 
                     dto.MediaStreams = mediaStreams;
@@ -1931,18 +1936,6 @@ namespace Emby.Server.Implementations.Dto
 
                 parent = GetImageDisplayParent(parent, item, artistsBatch);
             }
-        }
-
-        private string GetMappedPath(BaseItem item, BaseItem? ownerItem)
-        {
-            var path = item.Path;
-
-            if (item.IsFileProtocol)
-            {
-                path = _libraryManager.GetPathAfterNetworkSubstitution(path, ownerItem ?? item);
-            }
-
-            return path;
         }
 
         /// <summary>

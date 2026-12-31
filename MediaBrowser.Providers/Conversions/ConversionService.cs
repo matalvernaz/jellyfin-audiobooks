@@ -204,7 +204,7 @@ namespace MediaBrowser.Providers.Conversions
             }
 
             // The version, as a file on the server as it is now: its size and time are part of the key.
-            var source = _mediaSourceManager.GetStaticMediaSources(item, false, user)
+            var source = _mediaSourceManager.GetStaticMediaSources(item, user)
                 .FirstOrDefault(candidate => SameSource(candidate.Id, mediaSourceId))
                 ?? throw new ArgumentException("That version is not one of this item's.", nameof(mediaSourceId));
             if (source.Protocol != MediaProtocol.File || string.IsNullOrEmpty(source.Path))

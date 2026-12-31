@@ -75,6 +75,7 @@
  - [JPVenson](https://github.com/JPVenson)
  - [JPUC1143](https://github.com/Jpuc1143/)
  - [KerryRJ](https://github.com/KerryRJ)
+ - [KevinLin297](https://github.com/KevinLin297)
  - [Larvitar](https://github.com/Larvitar)
  - [lbenini](https://github.com/lbenini)
  - [LeoVerto](https://github.com/LeoVerto)
@@ -147,6 +148,7 @@
  - [Soumyadip Auddy](https://github.com/SoumyadipAuddy)
  - [st7105](https://github.com/st7105)
  - [sparky8251](https://github.com/sparky8251)
+ - [Speenah](https://github.com/Speenah)
  - [spookbits](https://github.com/spookbits)
  - [ssenart](https://github.com/ssenart)
  - [stanionascu](https://github.com/stanionascu)
@@ -232,6 +234,7 @@
  - [bjorntp](https://github.com/bjorntp)
  - [martenumberto](https://github.com/martenumberto)
  - [ZeusCraft10](https://github.com/ZeusCraft10)
+ - [AliveDevil](https://github.com/AliveDevil)
  - [MarcoCoreDuo](https://github.com/MarcoCoreDuo)
  - [LiHRaM](https://github.com/LiHRaM)
  - [MSalman5230](https://github.com/MSalman5230)
@@ -250,6 +253,13 @@
  - [Daniel Aquino](https://github.com/chino)
  - [klizas](https://github.com/klizas)
  - [p27ZuH6CNAdzr](https://github.com/p27ZuH6CNAdzr)
+ - [mysticalsoap](https://github.com/mysticalsoap)
+ - [LoicBl0ndeau](https://github.com/LoicBl0ndeau)
+ - [tiagonleal](https://github.com/tiagonleal)
+ - [pcc0x](https://github.com/pcc0x)
+ - [adarssh9](https://github.com/adarssh9)
+ - [sfmeijer](https://github.com/sfmeijer)
+ - [kris-anderson](https://github.com/kris-anderson)
 
 # Emby Contributors
 

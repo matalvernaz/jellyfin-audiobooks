@@ -395,7 +395,7 @@ namespace MediaBrowser.Providers.Podcasts
                 return TranscriptKind.Vtt;
             }
 
-            if (head.StartsWith('{'))
+            if (head.StartsWith('{', StringComparison.Ordinal))
             {
                 return TranscriptKind.Json;
             }
@@ -405,7 +405,7 @@ namespace MediaBrowser.Providers.Podcasts
                 return TranscriptKind.Srt;
             }
 
-            return head.StartsWith('<') ? TranscriptKind.Html : TranscriptKind.Text;
+            return head.StartsWith('<', StringComparison.Ordinal) ? TranscriptKind.Html : TranscriptKind.Text;
         }
 
         [GeneratedRegex(@"\n[ \t]*\n+", RegexOptions.CultureInvariant)]

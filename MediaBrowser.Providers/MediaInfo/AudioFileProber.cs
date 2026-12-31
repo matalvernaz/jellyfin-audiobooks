@@ -227,7 +227,7 @@ namespace MediaBrowser.Providers.MediaInfo
             // To properly handle fallback values, we make a clone of those fields when valid.
             var trackTitle = (string.IsNullOrEmpty(track.Title) ? mediaInfo.Name : track.Title)?.Trim();
             var trackAlbum = (string.IsNullOrEmpty(track.Album) ? mediaInfo.Album : track.Album)?.Trim();
-            var trackYear = track.Year is null or 0 ? mediaInfo.ProductionYear : track.Year;
+            var trackYear = track.Year is null or 0 ? mediaInfo.ProductionYear ?? mediaInfo.ContainerCreationDate?.Year : track.Year;
             var trackTrackNumber = track.TrackNumber is null or 0 ? mediaInfo.IndexNumber : track.TrackNumber;
             var trackDiscNumber = track.DiscNumber is null or 0 ? mediaInfo.ParentIndexNumber : track.DiscNumber;
 
@@ -280,6 +280,13 @@ namespace MediaBrowser.Providers.MediaInfo
                 if (libraryOptions.UseCustomTagDelimiters)
                 {
                     performers = performers.SelectMany(p => SplitWithCustomDelimiter(p, libraryOptions.GetCustomTagDelimiters(), libraryOptions.DelimiterWhitelist)).ToArray();
+                }
+
+                string[] composers = string.IsNullOrEmpty(trackComposer) ? [] : trackComposer.Split(InternalValueSeparator);
+
+                if (libraryOptions.UseCustomTagDelimiters)
+                {
+                    composers = composers.SelectMany(c => SplitWithCustomDelimiter(c, libraryOptions.GetCustomTagDelimiters(), libraryOptions.DelimiterWhitelist)).ToArray();
                 }
 
                 var isAudioBook = audio is AudioBook;
@@ -404,18 +411,15 @@ namespace MediaBrowser.Providers.MediaInfo
                         }
                     }
 
-                    if (!string.IsNullOrWhiteSpace(trackComposer))
+                    foreach (var composer in composers)
                     {
-                        foreach (var composer in trackComposer.Split(InternalValueSeparator))
+                        if (!string.IsNullOrWhiteSpace(composer))
                         {
-                            if (!string.IsNullOrWhiteSpace(composer))
+                            PeopleHelper.AddPerson(people, new PersonInfo
                             {
-                                PeopleHelper.AddPerson(people, new PersonInfo
-                                {
-                                    Name = composer,
-                                    Type = PersonKind.Composer
-                                });
-                            }
+                                Name = composer,
+                                Type = PersonKind.Composer
+                            });
                         }
                     }
                 }
@@ -834,7 +838,7 @@ namespace MediaBrowser.Providers.MediaInfo
         internal static bool LooksLikeShowNotes(string lyrics)
         {
             var text = lyrics.Trim();
-            if (text.StartsWith('<'))
+            if (text.StartsWith('<', StringComparison.Ordinal))
             {
                 return true;
             }

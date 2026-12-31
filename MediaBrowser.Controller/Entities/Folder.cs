@@ -61,7 +61,11 @@ namespace MediaBrowser.Controller.Entities
         [JsonIgnore]
         public LinkedChild[] LinkedChildren
         {
-            get => _linkedChildren;
+            get
+            {
+                return _linkedChildren;
+            }
+
             set
             {
                 _linkedChildren = value;
@@ -1182,17 +1186,22 @@ namespace MediaBrowser.Controller.Entities
         {
             if (!string.IsNullOrWhiteSpace(query.NameStartsWith))
             {
-                items = items.Where(i => i.SortName.StartsWith(query.NameStartsWith, StringComparison.OrdinalIgnoreCase));
+                var paddedPrefix = BaseItem.NormalizeSortNameFilter(query.NameStartsWith);
+                items = items.Where(i =>
+                    i.SortName.StartsWith(paddedPrefix, StringComparison.OrdinalIgnoreCase)
+                    || i.SortName.TrimStart('0').StartsWith(query.NameStartsWith, StringComparison.OrdinalIgnoreCase));
             }
 
             if (!string.IsNullOrWhiteSpace(query.NameStartsWithOrGreater))
             {
-                items = items.Where(i => string.Compare(i.SortName, query.NameStartsWithOrGreater, StringComparison.OrdinalIgnoreCase) >= 0);
+                var paddedValue = BaseItem.NormalizeSortNameFilter(query.NameStartsWithOrGreater);
+                items = items.Where(i => string.Compare(i.SortName, paddedValue, StringComparison.OrdinalIgnoreCase) >= 0);
             }
 
             if (!string.IsNullOrWhiteSpace(query.NameLessThan))
             {
-                items = items.Where(i => string.Compare(i.SortName, query.NameLessThan, StringComparison.OrdinalIgnoreCase) < 0);
+                var paddedValue = BaseItem.NormalizeSortNameFilter(query.NameLessThan);
+                items = items.Where(i => string.Compare(i.SortName, paddedValue, StringComparison.OrdinalIgnoreCase) < 0);
             }
 
             return items;
@@ -1710,6 +1719,35 @@ namespace MediaBrowser.Controller.Entities
             }
 
             return list;
+        }
+
+        /// <summary>
+        /// Gets the ids of the direct linked children of this folder.
+        /// Entries without a usable ItemId fall back to the legacy path-based resolution and are
+        /// dropped when they cannot be resolved, matching <see cref="ContainsLinkedChildByItemId"/>.
+        /// </summary>
+        /// <returns>The id of every linked child that could be identified.</returns>
+        public IReadOnlyList<Guid> GetLinkedChildIds()
+        {
+            var linkedChildren = LinkedChildren;
+            var ids = new List<Guid>(linkedChildren.Length);
+            foreach (var i in linkedChildren)
+            {
+                if (i.ItemId.HasValue)
+                {
+                    ids.Add(i.ItemId.Value);
+                    continue;
+                }
+
+                var child = GetLinkedChild(i);
+
+                if (child is not null)
+                {
+                    ids.Add(child.Id);
+                }
+            }
+
+            return ids;
         }
 
         public bool ContainsLinkedChildByItemId(Guid itemId)

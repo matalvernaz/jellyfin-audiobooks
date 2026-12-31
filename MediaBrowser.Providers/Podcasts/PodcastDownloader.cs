@@ -231,7 +231,7 @@ namespace MediaBrowser.Providers.Podcasts
             var bare = contentType.Trim();
             foreach (var type in _notAudioTypes)
             {
-                if (type.EndsWith('/') ? bare.StartsWith(type, StringComparison.OrdinalIgnoreCase) : string.Equals(bare, type, StringComparison.OrdinalIgnoreCase))
+                if (type.EndsWith('/', StringComparison.Ordinal) ? bare.StartsWith(type, StringComparison.OrdinalIgnoreCase) : string.Equals(bare, type, StringComparison.OrdinalIgnoreCase))
                 {
                     return true;
                 }

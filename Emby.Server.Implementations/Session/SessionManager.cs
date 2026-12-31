@@ -39,6 +39,9 @@ using MediaBrowser.Model.SyncPlay;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Audio = MediaBrowser.Controller.Entities.Audio.Audio;
+using AudioBook = MediaBrowser.Controller.Entities.AudioBook;
+using PodcastEpisode = MediaBrowser.Controller.Entities.Audio.PodcastEpisode;
 using Episode = MediaBrowser.Controller.Entities.TV.Episode;
 
 namespace Emby.Server.Implementations.Session
@@ -379,7 +382,7 @@ namespace Emby.Server.Implementations.Session
 
         private Task<MediaSourceInfo> GetMediaSource(BaseItem item, string mediaSourceId, string liveStreamId)
         {
-            return _mediaSourceManager.GetMediaSource(item, mediaSourceId, liveStreamId, false, CancellationToken.None);
+            return _mediaSourceManager.GetMediaSource(item, mediaSourceId, liveStreamId, CancellationToken.None);
         }
 
         /// <summary>
@@ -845,18 +848,23 @@ namespace Emby.Server.Implementations.Session
         {
             var data = _userDataManager.GetUserData(user, item);
 
-            data.PlayCount++;
-
-            // Re-watching a played item only counts once a progress or stop report gets past the resume threshold,
-            // otherwise rewatch Next Up moves on from an episode that was barely started
-            if (!data.Played || !item.SupportsPositionTicksResume)
+            // For songs, PlayCount and LastPlayedDate are managed at stop time in
+            // OnPlaybackStopped, based on how much of the song was played.
+            if (!IsSong(item))
             {
-                data.LastPlayedDate = DateTime.UtcNow;
-            }
+                data.PlayCount++;
 
-            if (item.SupportsPlayedStatus && !item.SupportsPositionTicksResume)
-            {
-                data.Played = true;
+                // Re-watching a played item only counts once a progress or stop report gets past the resume threshold,
+                // otherwise rewatch Next Up moves on from an episode that was barely started
+                if (!data.Played || !item.SupportsPositionTicksResume)
+                {
+                    data.LastPlayedDate = DateTime.UtcNow;
+                }
+
+                if (item.SupportsPlayedStatus && !item.SupportsPositionTicksResume)
+                {
+                    data.Played = true;
+                }
             }
 
             _userDataManager.SaveUserData(user, item, data, UserDataSaveReason.PlaybackStart, CancellationToken.None);
@@ -1200,6 +1208,12 @@ namespace Emby.Server.Implementations.Session
                 playedToCompletion = true;
             }
 
+            // For songs: PlayCount/Date and SkipCount/Date are managed here at stop time rather than at start time.
+            if (IsSong(item) && positionTicks.HasValue)
+            {
+                UpdateAudioPlayAndSkipData(item, data, positionTicks.Value, playedToCompletion);
+            }
+
             _userDataManager.SaveUserData(user, item, data, UserDataSaveReason.PlaybackFinished, CancellationToken.None);
 
             // A completed version marks every alternate version played and clears their resume points, so the
@@ -1211,6 +1225,44 @@ namespace Emby.Server.Implementations.Session
             }
 
             return playedToCompletion;
+        }
+
+        /// <summary>
+        /// Whether an item is music, whose plays and skips are counted when it stops. A book or a podcast episode stopped
+        /// early is one to carry on with, not one skipped, so those are counted when they start, as a video is.
+        /// </summary>
+        /// <param name="item">The item.</param>
+        /// <returns>True for a song.</returns>
+        private static bool IsSong(BaseItem item) => item is Audio and not AudioBook and not PodcastEpisode;
+
+        /// <summary>
+        /// Counts a completed song as a play, or a song stopped before the minimum resume percentage as a skip.
+        /// </summary>
+        /// <param name="item">The audio item.</param>
+        /// <param name="data">The user data to update.</param>
+        /// <param name="positionTicks">The position where playback stopped.</param>
+        /// <param name="playedToCompletion">Whether the song was played to completion.</param>
+        private void UpdateAudioPlayAndSkipData(BaseItem item, UserItemData data, long positionTicks, bool playedToCompletion)
+        {
+            if (playedToCompletion)
+            {
+                data.PlayCount++;
+                data.LastPlayedDate = DateTime.UtcNow;
+                return;
+            }
+
+            var runtimeTicks = item.GetRunTimeTicksForPlayState();
+            if (runtimeTicks <= 0)
+            {
+                return;
+            }
+
+            var pctIn = decimal.Divide(positionTicks, runtimeTicks) * 100;
+            if (pctIn < _config.Configuration.MinAudioResumePct)
+            {
+                data.SkipCount++;
+                data.LastSkippedDate = DateTime.UtcNow;
+            }
         }
 
         /// <summary>
@@ -1837,7 +1889,7 @@ namespace Emby.Server.Implementations.Session
         {
             CheckDisposed();
 
-            _logger.LogInformation("Logging out access token {0}", device.AccessToken);
+            _logger.LogInformation("Logging out {0} ({1}) for user {2}", device.DeviceName, device.DeviceId, device.UserId);
 
             await _deviceManager.DeleteDevice(device).ConfigureAwait(false);
 

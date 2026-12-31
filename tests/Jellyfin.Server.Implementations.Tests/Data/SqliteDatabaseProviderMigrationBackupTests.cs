@@ -2,9 +2,12 @@ using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using Jellyfin.Database.Implementations;
+using Jellyfin.Database.Implementations.Locking;
 using Jellyfin.Database.Providers.Sqlite;
 using MediaBrowser.Common.Configuration;
 using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Xunit;
@@ -46,7 +49,10 @@ public sealed class SqliteDatabaseProviderMigrationBackupTests : IDisposable
 
         var applicationPaths = new Mock<IApplicationPaths>();
         applicationPaths.Setup(p => p.DataPath).Returns(_dataPath);
-        _provider = new SqliteDatabaseProvider(applicationPaths.Object, NullLogger<SqliteDatabaseProvider>.Instance);
+        _provider = new SqliteDatabaseProvider(applicationPaths.Object, NullLogger<SqliteDatabaseProvider>.Instance)
+        {
+            DbContextFactory = ContextsOn(serverConnectionString)
+        };
     }
 
     public void Dispose()
@@ -81,6 +87,22 @@ public sealed class SqliteDatabaseProviderMigrationBackupTests : IDisposable
         await _provider.MigrationBackupFast(CancellationToken.None);
 
         Assert.True(HoldsPosixLockOnDatabase());
+    }
+
+    /// <summary>The provider asks its contexts where the database is, and checkpoints it through one before the copy.</summary>
+    private IDbContextFactory<JellyfinDbContext> ContextsOn(string connectionString)
+    {
+        var options = new DbContextOptionsBuilder<JellyfinDbContext>().UseSqlite(connectionString).Options;
+        JellyfinDbContext NewContext() => new(
+            options,
+            NullLogger<JellyfinDbContext>.Instance,
+            _provider,
+            new NoLockBehavior(NullLogger<NoLockBehavior>.Instance));
+
+        var factory = new Mock<IDbContextFactory<JellyfinDbContext>>();
+        factory.Setup(f => f.CreateDbContext()).Returns(NewContext);
+        factory.Setup(f => f.CreateDbContextAsync(It.IsAny<CancellationToken>())).ReturnsAsync(NewContext);
+        return factory.Object;
     }
 
     private static long CountItems(string databasePath)

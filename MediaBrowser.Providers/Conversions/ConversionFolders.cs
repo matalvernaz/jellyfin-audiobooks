@@ -51,7 +51,7 @@ namespace MediaBrowser.Providers.Conversions
         private static string Normal(string folder)
         {
             var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder.Trim()));
-            return full.EndsWith(Path.DirectorySeparatorChar) ? full : full + Path.DirectorySeparatorChar;
+            return full.EndsWith(Path.DirectorySeparatorChar, StringComparison.Ordinal) ? full : full + Path.DirectorySeparatorChar;
         }
     }
 }

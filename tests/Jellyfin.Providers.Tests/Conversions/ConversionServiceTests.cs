@@ -105,7 +105,7 @@ namespace Jellyfin.Providers.Tests.Conversions
         private ConversionService Service()
         {
             var sources = new Mock<IMediaSourceManager>();
-            sources.Setup(x => x.GetStaticMediaSources(_episode, false, It.IsAny<User>()))
+            sources.Setup(x => x.GetStaticMediaSources(_episode, It.IsAny<User>()))
                 .Returns(() => new List<MediaSourceInfo> { new() { Id = SourceId, Path = SourcePath, Protocol = MediaProtocol.File, RunTimeTicks = _libraryRunTime, MediaStreams = SourceStreams() } });
             var users = new Mock<IUserManager>();
             users.Setup(x => x.GetUserById(It.IsAny<Guid>())).Returns<Guid>(id => new[] { _alice, _bob }.FirstOrDefault(user => user.Id.Equals(id)));

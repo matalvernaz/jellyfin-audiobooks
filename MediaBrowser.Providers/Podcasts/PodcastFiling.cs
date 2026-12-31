@@ -734,7 +734,7 @@ namespace MediaBrowser.Providers.Podcasts
 
         private static bool IsInside(string folder, string root)
         {
-            var withSeparator = root.EndsWith(Path.DirectorySeparatorChar) ? root : root + Path.DirectorySeparatorChar;
+            var withSeparator = root.EndsWith(Path.DirectorySeparatorChar, StringComparison.Ordinal) ? root : root + Path.DirectorySeparatorChar;
             return folder.StartsWith(withSeparator, StringComparison.Ordinal);
         }
 

@@ -313,7 +313,7 @@ public class DirectHlsController : BaseJellyfinApiController
             return SourceLookup.Refused("the item is not audio");
         }
 
-        var sources = _mediaSourceManager.GetStaticMediaSources(item, false, user);
+        var sources = _mediaSourceManager.GetStaticMediaSources(item, user);
         var source = string.IsNullOrEmpty(mediaSourceId)
             ? sources.FirstOrDefault()
             : sources.FirstOrDefault(candidate => string.Equals(candidate.Id, mediaSourceId, StringComparison.OrdinalIgnoreCase));

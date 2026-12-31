@@ -170,8 +170,10 @@ namespace MediaBrowser.MediaEncoding.Probing
                 FFProbeHelpers.GetDictionaryDateTime(tags, "retail date") ??
                 FFProbeHelpers.GetDictionaryDateTime(tags, "retail_date") ??
                 FFProbeHelpers.GetDictionaryDateTime(tags, "date_released") ??
-                FFProbeHelpers.GetDictionaryDateTime(tags, "date") ??
-                FFProbeHelpers.GetDictionaryDateTime(tags, "creation_time");
+                FFProbeHelpers.GetDictionaryDateTime(tags, "date");
+
+            // creation_time is when the file was written, not a release date
+            info.ContainerCreationDate = FFProbeHelpers.GetDictionaryDateTime(tags, "creation_time");
 
             // Set common metadata for music (audio) and music videos (video)
             info.Album = tags.GetValueOrDefault("album");
@@ -971,8 +973,9 @@ namespace MediaBrowser.MediaEncoding.Probing
                     stream.Hdr10PlusPresentFlag = true;
                 }
             }
-            else if (streamInfo.CodecType == CodecType.Data)
+            else if (streamInfo.CodecType is null or CodecType.Data)
             {
+                // ffprobe omits codec_type for streams it cannot classify (e.g. private PIDs in MPEG-TS).
                 stream.Type = MediaStreamType.Data;
             }
             else
@@ -1489,9 +1492,9 @@ namespace MediaBrowser.MediaEncoding.Probing
         {
             // Only use the comma as a delimiter if there are no slashes or pipes.
             // We want to be careful not to split names that have commas in them
-            return !allowCommaDelimiter || _nameDelimiters.Any(i => val.Contains(i, StringComparison.Ordinal)) ?
-                val.Split(_nameDelimiters, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) :
-                val.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            return !allowCommaDelimiter || _nameDelimiters.Any(i => val.Contains(i, StringComparison.Ordinal))
+                ? val.Split(_nameDelimiters, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                : val.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         }
 
         private IEnumerable<string> SplitDistinctArtists(string val, char[] delimiters, bool splitFeaturing)

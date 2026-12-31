@@ -456,7 +456,7 @@ namespace MediaBrowser.Providers.Podcasts
                 return DefaultExtension;
             }
 
-            var dotted = extension.StartsWith('.') ? extension : "." + extension;
+            var dotted = extension.StartsWith('.', StringComparison.Ordinal) ? extension : "." + extension;
             return LooksLikeExtension(dotted) ? dotted.ToLowerInvariant() : DefaultExtension;
         }
 

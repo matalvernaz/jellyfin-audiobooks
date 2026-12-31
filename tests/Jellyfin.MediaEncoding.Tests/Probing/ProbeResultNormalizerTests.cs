@@ -264,6 +264,27 @@ namespace Jellyfin.MediaEncoding.Tests.Probing
         }
 
         [Fact]
+        public void GetMediaInfo_TSWithUnclassifiedStreams_DoesNotTreatThemAsVideo()
+        {
+            var bytes = File.ReadAllBytes("Test Data/Probing/video_ts_unclassified_streams.json");
+            var internalMediaInfoResult = JsonSerializer.Deserialize<InternalMediaInfoResult>(bytes, _jsonOptions);
+
+            MediaInfo res = _probeResultNormalizer.GetMediaInfo(internalMediaInfoResult, VideoType.VideoFile, false, "http://192.168.1.19:8866/live?channel=1", MediaProtocol.Http);
+
+            Assert.Equal(6, res.MediaStreams.Count);
+            Assert.All(res.MediaStreams.Take(4), s => Assert.Equal(MediaStreamType.Data, s.Type));
+
+            var video = Assert.Single(res.MediaStreams, s => s.Type == MediaStreamType.Video);
+            Assert.Equal(4, video.Index);
+            Assert.Equal("h264", video.Codec);
+            Assert.Equal(1280, video.Width);
+            Assert.Equal(720, video.Height);
+
+            var audio = Assert.Single(res.MediaStreams, s => s.Type == MediaStreamType.Audio);
+            Assert.Equal("ac3", audio.Codec);
+        }
+
+        [Fact]
         public void GetMediaInfo_WebM_Success()
         {
             var bytes = File.ReadAllBytes("Test Data/Probing/video_webm.json");
@@ -288,6 +309,19 @@ namespace Jellyfin.MediaEncoding.Tests.Probing
 
             Assert.Equal("mkv", res.Container);
             Assert.Equal(3, res.MediaStreams.Count);
+        }
+
+        [Fact]
+        public void GetMediaInfo_ContainerCreationTime_KeptOutOfPremiereDate()
+        {
+            var bytes = File.ReadAllBytes("Test Data/Probing/video_progressive_no_field_order.json");
+
+            var internalMediaInfoResult = JsonSerializer.Deserialize<InternalMediaInfoResult>(bytes, _jsonOptions);
+            MediaInfo res = _probeResultNormalizer.GetMediaInfo(internalMediaInfoResult, VideoType.VideoFile, false, "Test Data/Probing/video_progressive_no_field_order.mp4", MediaProtocol.File);
+
+            Assert.Equal(new DateTime(2020, 1, 20, 13, 56, 34, DateTimeKind.Utc), res.ContainerCreationDate);
+            Assert.Null(res.PremiereDate);
+            Assert.Null(res.ProductionYear);
         }
 
         [Fact]

@@ -52,7 +52,7 @@ namespace MediaBrowser.Providers.MediaInfo
                 return (null, index);
             }
 
-            var lastSpace = group.LastIndexOf(' ');
+            var lastSpace = group.LastIndexOf(' ', StringComparison.Ordinal);
             if (lastSpace > 0)
             {
                 var groupedIndex = ParsePosition(group[(lastSpace + 1)..]);

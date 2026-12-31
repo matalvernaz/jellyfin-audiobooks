@@ -42,13 +42,13 @@ namespace MediaBrowser.Providers.Podcasts
             var authority = end < 0 ? rest : rest[..end];
             var tail = end < 0 ? string.Empty : rest[end..];
 
-            var at = authority.LastIndexOf('@');
+            var at = authority.LastIndexOf('@', StringComparison.Ordinal);
             var userInfo = at < 0 ? string.Empty : authority[..(at + 1)];
             var hostAndPort = at < 0 ? authority : authority[(at + 1)..];
 
             string host;
             string port;
-            if (hostAndPort.StartsWith('['))
+            if (hostAndPort.StartsWith('[', StringComparison.Ordinal))
             {
                 var close = hostAndPort.IndexOf(']', StringComparison.Ordinal);
                 host = close < 0 ? hostAndPort : hostAndPort[..(close + 1)];
@@ -56,7 +56,7 @@ namespace MediaBrowser.Providers.Podcasts
             }
             else
             {
-                var colon = hostAndPort.LastIndexOf(':');
+                var colon = hostAndPort.LastIndexOf(':', StringComparison.Ordinal);
                 host = colon < 0 ? hostAndPort : hostAndPort[..colon];
                 port = colon < 0 ? string.Empty : hostAndPort[colon..];
             }

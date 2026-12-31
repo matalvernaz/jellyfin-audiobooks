@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using Jellyfin.Api.Controllers;
-using Jellyfin.Server.Implementations.SystemBackupService;
 using MediaBrowser.Common.Net;
 using MediaBrowser.Controller;
+using MediaBrowser.Controller.ClientEvent;
+using MediaBrowser.Controller.Configuration;
 using MediaBrowser.Controller.Conversions;
 using MediaBrowser.Model.Conversions;
 using MediaBrowser.Model.IO;
@@ -29,6 +30,8 @@ namespace Jellyfin.Api.Tests.Controllers
                 Mock.Of<ILogger<SystemController>>(),
                 Mock.Of<IServerApplicationHost>(),
                 Mock.Of<IServerApplicationPaths>(),
+                Mock.Of<IServerConfigurationManager>(),
+                Mock.Of<IClientEventLogger>(),
                 mockFileSystem.Object,
                 Mock.Of<INetworkManager>(),
                 Mock.Of<ISystemManager>(),
@@ -55,6 +58,8 @@ namespace Jellyfin.Api.Tests.Controllers
                 Mock.Of<ILogger<SystemController>>(),
                 Mock.Of<IServerApplicationHost>(),
                 Mock.Of<IServerApplicationPaths>(),
+                Mock.Of<IServerConfigurationManager>(),
+                Mock.Of<IClientEventLogger>(),
                 Mock.Of<IFileSystem>(),
                 Mock.Of<INetworkManager>(),
                 systemManager.Object,

@@ -2073,7 +2073,7 @@ namespace MediaBrowser.Providers.Podcasts
             }
 
             return Directory.EnumerateFiles(folder)
-                .Where(file => !Path.GetFileName(file).StartsWith('.') && _namingOptions.AudioFileExtensions.Contains(Path.GetExtension(file), StringComparer.OrdinalIgnoreCase))
+                .Where(file => !Path.GetFileName(file).StartsWith('.', StringComparison.Ordinal) && _namingOptions.AudioFileExtensions.Contains(Path.GetExtension(file), StringComparer.OrdinalIgnoreCase))
                 .Select(file => Path.GetFileNameWithoutExtension(file))
                 .ToList();
         }
@@ -2810,7 +2810,7 @@ namespace MediaBrowser.Providers.Podcasts
             foreach (var file in Directory.EnumerateFiles(podcast.Path, "*", SearchOption.AllDirectories))
             {
                 var fileName = Path.GetFileName(file);
-                if (fileName.StartsWith('.') || !_namingOptions.AudioFileExtensions.Contains(Path.GetExtension(file), StringComparer.OrdinalIgnoreCase))
+                if (fileName.StartsWith('.', StringComparison.Ordinal) || !_namingOptions.AudioFileExtensions.Contains(Path.GetExtension(file), StringComparer.OrdinalIgnoreCase))
                 {
                     continue;
                 }
