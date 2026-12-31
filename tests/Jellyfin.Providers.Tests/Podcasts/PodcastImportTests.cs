@@ -2005,7 +2005,8 @@ namespace Jellyfin.Providers.Tests.Podcasts
                 for (var wait = 0; wait < 500; wait++)
                 {
                     var status = Fetcher.ImportStatus(id);
-                    if (status is not null && status.Fetching >= status.Added)
+                    // A show is counted just before its first read is asked for, so the reads are waited for as well.
+                    if (status is not null && status.Fetching >= status.Added && Refreshed.Count >= status.Added)
                     {
                         return status;
                     }
