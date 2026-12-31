@@ -190,6 +190,7 @@ namespace Emby.Server.Implementations.Library
             _extraResolver = new ExtraResolver(loggerFactory.CreateLogger<ExtraResolver>(), namingOptions, directoryService);
 
             _configurationManager.ConfigurationUpdated += ConfigurationUpdated;
+            _userDataManager.UserDataSaved += OnUserDataSaved;
 
             _mediaStreamRepository = mediaStreamRepository;
             _externalDataManagerFactory = externalDataManagerFactory;
@@ -320,6 +321,16 @@ namespace Emby.Server.Implementations.Library
             if (wizardChanged)
             {
                 QueueLibraryScan();
+            }
+        }
+
+        private void OnUserDataSaved(object? sender, UserDataSaveEventArgs e)
+        {
+            // Saving reloads the user data on the instance that was saved. The cached instance can be another object (marking
+            // a series played saves freshly loaded episodes), and would go on showing, and later write back, the old data.
+            if (e.Item is not null && _cache.TryGet(e.Item.Id, out var cached) && !ReferenceEquals(cached, e.Item))
+            {
+                cached.UserData = e.Item.UserData;
             }
         }
 

@@ -846,6 +846,10 @@ namespace Emby.Server.Implementations.Session
         /// <param name="item">The item.</param>
         private void OnPlaybackStart(User user, BaseItem item)
         {
+            // The session keeps one copy of the item for the whole playback (see GetNowPlayingItem), so reload before
+            // saving: a favourite, a rating or a played mark made meanwhile through another copy must not be written
+            // back over. Progress and stop do the same.
+            _userDataManager.RefreshUserData(item);
             var data = _userDataManager.GetUserData(user, item);
 
             // For songs, PlayCount and LastPlayedDate are managed at stop time in
@@ -978,6 +982,7 @@ namespace Emby.Server.Implementations.Session
 
         private void OnPlaybackProgress(User user, BaseItem item, PlaybackProgressInfo info)
         {
+            _userDataManager.RefreshUserData(item);
             var data = _userDataManager.GetUserData(user, item);
 
             var positionTicks = info.PositionTicks;
@@ -1091,6 +1096,8 @@ namespace Emby.Server.Implementations.Session
                 throw new ArgumentOutOfRangeException(nameof(info), "The PlaybackStopInfo's PositionTicks was negative.");
             }
 
+            KeepPlaceWhenStoppedAtZero(session, info);
+
             var libraryItem = info.ItemId.IsEmpty()
                 ? null
                 : GetNowPlayingItem(session, info.ItemId);
@@ -1181,6 +1188,30 @@ namespace Emby.Server.Implementations.Session
             EventHelper.QueueEventIfNotNull(PlaybackStopped, this, eventArgs, _logger);
         }
 
+        /// <summary>
+        /// Some players clear their position before they report the stop, and say zero wherever they were, which would
+        /// throw the listener's place away. The last position the player itself reported stands instead. Somebody who
+        /// really went back to the beginning is heard, since the player reported that on the way.
+        /// </summary>
+        /// <param name="session">The session that stopped, still knowing what it was playing.</param>
+        /// <param name="info">The stop report, corrected in place.</param>
+        private void KeepPlaceWhenStoppedAtZero(SessionInfo session, PlaybackStopInfo info)
+        {
+            var lastPositionTicks = session.LastPlaybackCheckInPositionTicks;
+            if (info.PositionTicks != 0
+                || lastPositionTicks is not > 0
+                || session.NowPlayingItem?.Id.Equals(info.ItemId) != true)
+            {
+                return;
+            }
+
+            _logger.LogInformation(
+                "{Client} reported a stop at zero, keeping the last position it reported, {PositionTicks} ticks",
+                session.Client,
+                lastPositionTicks);
+            info.PositionTicks = lastPositionTicks;
+        }
+
         private bool OnPlaybackStopped(User user, BaseItem item, long? positionTicks, bool playbackFailed)
         {
             if (playbackFailed)
@@ -1188,6 +1219,7 @@ namespace Emby.Server.Implementations.Session
                 return false;
             }
 
+            _userDataManager.RefreshUserData(item);
             var data = _userDataManager.GetUserData(user, item);
             bool playedToCompletion;
             if (positionTicks.HasValue)

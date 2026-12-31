@@ -101,7 +101,7 @@ namespace Emby.Server.Implementations.Library
             var userId = user.InternalId;
             var cacheKey = GetCacheKey(userId, item.Id);
             _cache.AddOrUpdate(cacheKey, userData);
-            item.UserData = dbContext.UserData.Where(e => e.ItemId == item.Id).AsNoTracking().ToArray(); // rehydrate the cached userdata
+            item.UserData = LoadUserData(dbContext, item); // rehydrate the cached userdata
 
             UserDataSaved?.Invoke(this, new UserDataSaveEventArgs
             {
@@ -389,6 +389,18 @@ namespace Emby.Server.Implementations.Library
         private static string GetCacheKey(long internalUserId, Guid itemId)
         {
             return internalUserId.ToString(CultureInfo.InvariantCulture) + "-" + itemId.ToString("N", CultureInfo.InvariantCulture);
+        }
+
+        private static UserData[] LoadUserData(JellyfinDbContext dbContext, BaseItem item)
+            => dbContext.UserData.Where(e => e.ItemId == item.Id).AsNoTracking().ToArray();
+
+        /// <inheritdoc />
+        public void RefreshUserData(BaseItem item)
+        {
+            ArgumentNullException.ThrowIfNull(item);
+
+            using var dbContext = _repository.CreateDbContext();
+            item.UserData = LoadUserData(dbContext, item);
         }
 
         /// <inheritdoc />
