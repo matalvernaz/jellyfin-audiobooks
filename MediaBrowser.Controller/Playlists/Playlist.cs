@@ -275,6 +275,12 @@ namespace MediaBrowser.Controller.Playlists
             return user.HasPermission(PermissionKind.IsAdministrator) || user.Id.Equals(OwnerUserId);
         }
 
+        // Lists of items ask this one, to look the libraries up once; a playlist belongs to a person, not to a library.
+        public override bool CanDelete(User user, List<Folder> allCollectionFolders)
+        {
+            return CanDelete(user);
+        }
+
         public override bool IsVisibleStandalone(User user)
         {
             if (!IsSharedItem)

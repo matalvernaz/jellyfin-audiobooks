@@ -9,6 +9,7 @@ using MediaBrowser.Controller.Entities.Audio;
 using MediaBrowser.Controller.Entities.Movies;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Controller.Playlists;
+using MediaBrowser.Model.MediaInfo;
 using Moq;
 using Xunit;
 
@@ -18,10 +19,12 @@ namespace Jellyfin.Controller.Tests.Entities;
 public sealed class PlaylistTests : IDisposable
 {
     private readonly ILibraryManager? _previousLibraryManager = BaseItem.LibraryManager;
+    private readonly IMediaSourceManager? _previousMediaSourceManager = BaseItem.MediaSourceManager;
 
     public void Dispose()
     {
         BaseItem.LibraryManager = _previousLibraryManager;
+        BaseItem.MediaSourceManager = _previousMediaSourceManager;
     }
 
     [Fact]
@@ -57,6 +60,25 @@ public sealed class PlaylistTests : IDisposable
         // Resolving a playlist's items is a query per playlist; nothing may run it for a user no
         // rating keeps anything from.
         libraryManager.Verify(x => x.GetItemList(It.IsAny<InternalItemsQuery>()), Times.Never);
+    }
+
+    /// <summary>Whether a playlist can be deleted is asked one way for a single item and another for a list of them.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void CanDelete_IsForTheOwner_HoweverItIsAsked(bool isOwner)
+    {
+        SetupLibrary();
+        var user = new User("user", "auth-provider", "reset-provider");
+        user.SetPermission(PermissionKind.EnableContentDeletion, true);
+        // A file on disk, which is what makes anything look deletable to somebody who may delete from the libraries.
+        BaseItem.MediaSourceManager = Mock.Of<IMediaSourceManager>(m => m.GetPathProtocol(It.IsAny<string>()) == MediaProtocol.File);
+        var playlist = BuildPlaylist();
+        playlist.Path = "/data/playlists/Playlist";
+        playlist.OwnerUserId = isOwner ? user.Id : Guid.NewGuid();
+
+        Assert.Equal(isOwner, playlist.CanDelete(user));
+        Assert.Equal(isOwner, playlist.CanDelete(user, []));
     }
 
     private static Mock<ILibraryManager> SetupLibrary(params BaseItem[] items)

@@ -921,7 +921,7 @@ namespace MediaBrowser.Controller.Entities
             return ownerId.IsEmpty() ? null : LibraryManager.GetItemById(ownerId);
         }
 
-        public bool CanDelete(User user, List<Folder> allCollectionFolders)
+        public virtual bool CanDelete(User user, List<Folder> allCollectionFolders)
         {
             return CanDelete() && IsAuthorizedToDelete(user, allCollectionFolders);
         }
