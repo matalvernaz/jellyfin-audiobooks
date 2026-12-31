@@ -11,6 +11,7 @@ using Jellyfin.Database.Implementations.Entities;
 using MediaBrowser.Controller.Configuration;
 using MediaBrowser.Controller.Dto;
 using MediaBrowser.Controller.Entities;
+using MediaBrowser.Controller.Entities.Audio;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Dto;
 using MediaBrowser.Model.Entities;
@@ -462,7 +463,7 @@ namespace Emby.Server.Implementations.Library
             var hasRuntime = runtimeTicks > 0;
 
             // If a position has been reported, and if we know the duration
-            if (positionTicks > 0 && hasRuntime && item is not AudioBook && item is not Book)
+            if (positionTicks > 0 && hasRuntime && item is not AudioBook && item is not Book && item is not PodcastEpisode)
             {
                 var pctIn = decimal.Divide(positionTicks, runtimeTicks) * 100;
 
@@ -498,14 +499,45 @@ namespace Emby.Server.Implementations.Library
                     // ignore progress during the beginning
                     positionTicks = 0;
                 }
-                else if (remainingTimeInMinutes < _config.Configuration.MaxAudiobookResume || positionTicks >= runtimeTicks)
+                else if (remainingTimeInMinutes < _config.Configuration.MaxAudiobookResume
+                    || positionTicks >= runtimeTicks - TimeSpan.TicksPerSecond)
+                {
+                    // mark as completed close to the end
+                    //
+                    // The one-second slack matches the video branch above. A
+                    // client reports the end of a book from its own decoder,
+                    // which measures in milliseconds, while the runtime is
+                    // stored in 100-nanosecond ticks — so an exact comparison
+                    // is never met by a runtime that does not land on a whole
+                    // millisecond, and almost none do.
+                    positionTicks = 0;
+                    data.Played = playedToCompletion = true;
+                }
+            }
+            else if (positionTicks > 0 && hasRuntime && item is PodcastEpisode)
+            {
+                // An episode is picked up where it was left, like a book, and
+                // measured in seconds rather than shares of its length: the
+                // percentage rules above lost an hour-long episode's place in
+                // its third minute and called it finished with six minutes to
+                // go, and marked anything under five minutes played at once.
+                var playedSeconds = TimeSpan.FromTicks(positionTicks).TotalSeconds;
+                var remainingSeconds = TimeSpan.FromTicks(runtimeTicks - positionTicks).TotalSeconds;
+
+                if (playedSeconds < _config.Configuration.MinPodcastResumeSeconds)
+                {
+                    // ignore progress during the beginning
+                    positionTicks = 0;
+                }
+                else if (remainingSeconds <= _config.Configuration.MaxPodcastResumeSeconds
+                    || positionTicks >= runtimeTicks - TimeSpan.TicksPerSecond)
                 {
                     // mark as completed close to the end
                     positionTicks = 0;
                     data.Played = playedToCompletion = true;
                 }
             }
-            else if (!hasRuntime)
+            else if (!hasRuntime && item is not AudioBook && item is not Book)
             {
                 // If we don't know the runtime we'll just have to assume it was fully played
                 data.Played = playedToCompletion = true;

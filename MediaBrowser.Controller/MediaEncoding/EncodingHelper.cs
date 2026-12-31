@@ -3500,7 +3500,10 @@ namespace MediaBrowser.Controller.MediaEncoding
             float? framerate)
         {
             var reqTicks = state.BaseRequest.StartTimeTicks ?? 0;
-            var startTime = TimeSpan.FromTicks(reqTicks).ToString(@"hh\\\:mm\\\:ss\\\.fff", CultureInfo.InvariantCulture);
+            // Whole hours, for the reason MediaEncoder.GetTimeParameter gives; the colons and
+            // the point are escaped for the filter graph.
+            var startSpan = TimeSpan.FromTicks(reqTicks);
+            var startTime = string.Format(CultureInfo.InvariantCulture, "{0:00}\\:{1:mm}\\:{1:ss}\\.{1:fff}", (long)startSpan.TotalHours, startSpan);
             var (outWidth, outHeight) = GetFixedOutputSize(
                 videoWidth,
                 videoHeight,

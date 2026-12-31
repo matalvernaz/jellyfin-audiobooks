@@ -193,15 +193,19 @@ namespace Emby.Server.Implementations.Dto
                 itemCountsBatch = GetItemCountsBatch(accessibleItems, user);
             }
 
-            // Batch-fetch child counts for all folders to avoid N+1 queries.
+            // Batch-fetch child counts for all folders to avoid N+1 queries. A podcast's count is its
+            // episodes, however deep it files them (see Podcast.GetChildCount), not what sits directly
+            // inside it, so podcasts are counted with the played and total batch below instead.
             Dictionary<Guid, int>? childCountBatch = null;
             if (user is not null && options.ContainsField(ItemFields.ChildCount))
             {
-                childCountBatch = GetChildCountBatch(accessibleItems, user);
+                var notPodcasts = accessibleItems.Where(item => item is not Podcast).ToList();
+                childCountBatch = GetChildCountBatch(notPodcasts, user);
             }
 
             // Batch-fetch played/total counts for all folders to avoid N+1 queries
             Dictionary<Guid, (int Played, int Total)>? playedCountBatch = null;
+            HashSet<Guid>? playedCountAsked = null;
             if (user is not null && options.EnableUserData)
             {
                 var folderIds = accessibleItems.OfType<Folder>()
@@ -210,6 +214,27 @@ namespace Emby.Server.Implementations.Dto
                 if (folderIds.Count > 0)
                 {
                     playedCountBatch = _libraryManager.GetPlayedAndTotalCountBatch(folderIds, user);
+                    playedCountAsked = folderIds.ToHashSet();
+                }
+            }
+
+            // Every podcast's episodes at once. Counted a show at a time, each count is a query of its
+            // own, and a list of 80 shows took 40 s, past the client's patience (2026-10-29). The played
+            // and total batch counts exactly those episodes. It leaves out a folder it finds nothing in,
+            // which is a show with none: 0, never asked again a show at a time.
+            if (user is not null && options.ContainsField(ItemFields.ChildCount))
+            {
+                var podcastIds = accessibleItems.OfType<Podcast>().Select(p => p.Id).ToList();
+                if (podcastIds.Count > 0)
+                {
+                    var episodes = playedCountBatch is not null && playedCountAsked is not null && podcastIds.All(playedCountAsked.Contains)
+                        ? playedCountBatch
+                        : _libraryManager.GetPlayedAndTotalCountBatch(podcastIds, user);
+                    childCountBatch ??= new Dictionary<Guid, int>();
+                    foreach (var podcastId in podcastIds)
+                    {
+                        childCountBatch[podcastId] = episodes.TryGetValue(podcastId, out var counts) ? counts.Total : 0;
+                    }
                 }
             }
 
@@ -257,6 +282,26 @@ namespace Emby.Server.Implementations.Dto
                 }
             }
 
+            // Batch-fetch the Person behind every name on those items to avoid one GetPerson query per
+            // name per item. A page of films carries thousands of names, and a Person is never cached.
+            IReadOnlyDictionary<string, Person>? personBatch = null;
+            if (peopleBatch is not null)
+            {
+                var personNames = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var itemPeople in peopleBatch.Values)
+                {
+                    foreach (var person in itemPeople)
+                    {
+                        personNames.Add(person.Name);
+                    }
+                }
+
+                if (personNames.Count > 0)
+                {
+                    personBatch = GetPersonsByName(personNames);
+                }
+            }
+
             // Batch-detect which videos own alternate versions to avoid the per-item alternate-version
             // queries in MediaSourceCount. Videos absent from this set have a single media source.
             IReadOnlySet<Guid>? alternateVersionItemIds = null;
@@ -284,7 +329,8 @@ namespace Emby.Server.Implementations.Dto
                     artistsBatch,
                     resumeDataBatch?.GetValueOrDefault(item.Id),
                     peopleBatch,
-                    alternateVersionItemIds);
+                    alternateVersionItemIds,
+                    personBatch);
 
                 if (item is LiveTvChannel tvChannel)
                 {
@@ -348,7 +394,8 @@ namespace Emby.Server.Implementations.Dto
             IReadOnlyDictionary<string, MusicArtist[]>? artistsBatch = null,
             VersionResumeData? resumeData = null,
             IReadOnlyDictionary<Guid, IReadOnlyList<PersonInfo>>? peopleBatch = null,
-            IReadOnlySet<Guid>? alternateVersionItemIds = null)
+            IReadOnlySet<Guid>? alternateVersionItemIds = null,
+            IReadOnlyDictionary<string, Person>? personBatch = null)
         {
             var dto = new BaseItemDto
             {
@@ -370,7 +417,7 @@ namespace Emby.Server.Implementations.Dto
                     prefetchedPeople = peopleBatch.GetValueOrDefault(item.Id) ?? [];
                 }
 
-                AttachPeople(dto, item, user, prefetchedPeople);
+                AttachPeople(dto, item, user, prefetchedPeople, personBatch);
             }
 
             if (options.ContainsField(ItemFields.PrimaryImageAspectRatio))
@@ -796,10 +843,19 @@ namespace Emby.Server.Implementations.Dto
 
         private int GetChildCount(Folder folder, User user, Dictionary<Guid, int>? childCountBatch)
         {
-            // Use pre-fetched batch data if available
+            // Use pre-fetched batch data if available. A podcast's entry is its episodes, counted for every
+            // podcast in the list at once (see GetBaseItemDtos); a podcast on its own is counted by
+            // Podcast.GetChildCount below.
             if (childCountBatch is not null && childCountBatch.TryGetValue(folder.Id, out var count))
             {
                 return count;
+            }
+
+            // A podcast files its episodes in folders of its own, and only Podcast.GetChildCount counts
+            // them all; the batch below would count what sits directly inside it.
+            if (folder is Podcast)
+            {
+                return folder.GetChildCount(user);
             }
 
             // No batch covered this folder.
@@ -887,7 +943,13 @@ namespace Emby.Server.Implementations.Dto
         /// <param name="item">The item.</param>
         /// <param name="user">The requesting user.</param>
         /// <param name="prefetchedPeople">People fetched in batch by the caller; when null the people are queried per item.</param>
-        private void AttachPeople(BaseItemDto dto, BaseItem item, User? user = null, IReadOnlyList<PersonInfo>? prefetchedPeople = null)
+        /// <param name="prefetchedPersons">The Person of each name, fetched in batch by the caller and keyed by the exact name; when null they are queried for this item alone.</param>
+        private void AttachPeople(
+            BaseItemDto dto,
+            BaseItem item,
+            User? user = null,
+            IReadOnlyList<PersonInfo>? prefetchedPeople = null,
+            IReadOnlyDictionary<string, Person>? prefetchedPersons = null)
         {
             // When rendering a page of items the caller batch-fetches people for every item up
             // front and passes them in, avoiding one GetPeople query per item. Fall back to the
@@ -936,19 +998,16 @@ namespace Emby.Server.Implementations.Dto
 
             var list = new List<BaseItemPerson>();
 
-            Dictionary<string, Person> dictionary = people.Select(p => p.Name)
-                .Distinct(StringComparer.OrdinalIgnoreCase).Select(c =>
-                {
-                    try
-                    {
-                        return _libraryManager.GetPerson(c);
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.LogError(ex, "Error getting person {Name}", c);
-                        return null;
-                    }
-                }).Where(i => i is not null)
+            // Each name's Person carries the image. They are read together, for the whole page when
+            // the caller did that up front and otherwise for this item, never one query per name.
+            var names = people.Select(p => p.Name)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            var persons = prefetchedPersons ?? GetPersonsByName(names);
+
+            Dictionary<string, Person> dictionary = names
+                .Select(name => persons.GetValueOrDefault(name))
+                .Where(i => i is not null)
                 .Where(i => user is null || i!.IsVisible(user))
                 .DistinctBy(x => x!.Name, StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(i => i!.Name, StringComparer.OrdinalIgnoreCase)!; // null values got filtered out
@@ -993,6 +1052,26 @@ namespace Emby.Server.Implementations.Dto
             }
 
             dto.People = list.ToArray();
+        }
+
+        /// <summary>
+        /// Gets the Person of each name in one read.
+        /// </summary>
+        /// <param name="names">The names, exactly as the people carry them.</param>
+        /// <returns>The people found, keyed by the exact name. Empty when they could not be read.</returns>
+        private IReadOnlyDictionary<string, Person> GetPersonsByName(IReadOnlyCollection<string> names)
+        {
+            try
+            {
+                return _libraryManager.GetPeopleByNames(names);
+            }
+            catch (Exception ex)
+            {
+                // As when a single lookup failed: the item is still answered, without the people
+                // whose Person could not be read.
+                _logger.LogError(ex, "Error getting {Count} people", names.Count);
+                return new Dictionary<string, Person>(StringComparer.Ordinal);
+            }
         }
 
         /// <summary>
@@ -1325,6 +1404,17 @@ namespace Emby.Server.Implementations.Dto
                     }
                 }
 
+                // An episode's collection is its podcast: the album tag inside a
+                // podcast file is whatever the publisher typed ("Series 1"), and a
+                // client needs the podcast to find its settings, its order and its
+                // artwork.
+                if (audio is PodcastEpisode podcastEpisode && podcastEpisode.PodcastEntity is { } podcast)
+                {
+                    dto.Album = podcast.Name;
+                    dto.AlbumId = podcast.Id;
+                    dto.AlbumPrimaryImageTag = GetTagAndFillBlurhash(dto, podcast, ImageType.Primary);
+                }
+
                 // if (options.ContainsField(ItemFields.MediaSourceCount))
                 // {
                 // Songs always have one
@@ -1457,6 +1547,25 @@ namespace Emby.Server.Implementations.Dto
                 }
 
                 dto.ExtraType = video.ExtraType;
+            }
+
+            // A book split across files is one item. Only the count rides the
+            // DTO: the parts themselves are items of their own, fetched from
+            // /AudioBooks/{id}/AdditionalParts when something is about to play
+            // one. Putting them here would put 238 entries on every row of a
+            // listing that only needed to know the book exists.
+            if (item is AudioBook audioBook)
+            {
+                if (audioBook.IsStacked)
+                {
+                    dto.PartCount = audioBook.AdditionalParts.Length + 1;
+                }
+
+                // SetBookProperties carries this for Book, and an AudioBook is
+                // not one — it descends from Audio. So a series name reached the
+                // database and stopped there, where no client could ever see it.
+                // IndexNumber is an ordinary column and already travels.
+                dto.SeriesName = audioBook.SeriesName;
             }
 
             if (options.ContainsField(ItemFields.Chapters))

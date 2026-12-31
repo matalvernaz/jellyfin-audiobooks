@@ -8,6 +8,7 @@ using Jellyfin.Database.Implementations.Entities;
 using Jellyfin.Database.Implementations.Enums;
 using MediaBrowser.Common;
 using MediaBrowser.Controller.Chapters;
+using MediaBrowser.Controller.Configuration;
 using MediaBrowser.Controller.Drawing;
 using MediaBrowser.Controller.Dto;
 using MediaBrowser.Controller.Entities;
@@ -16,6 +17,7 @@ using MediaBrowser.Controller.Library;
 using MediaBrowser.Controller.LiveTv;
 using MediaBrowser.Controller.Providers;
 using MediaBrowser.Controller.Trickplay;
+using MediaBrowser.Model.Configuration;
 using MediaBrowser.Model.Entities;
 using MediaBrowser.Model.Querying;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -140,6 +142,116 @@ public class DtoServiceTests
         Assert.Equal(9, dto.RecursiveItemCount);
         // The shortcut still wins over the batched child count, which also counts virtual episodes.
         Assert.Equal(9, dto.ChildCount);
+    }
+
+    /// <summary>
+    /// A podcast's ChildCount is its episodes, however deep it files them (Podcast.GetChildCount). In a list every
+    /// podcast is counted at once by the played and total batch: a show at a time it was a query each, and a list
+    /// of 80 shows took 40 s, past the client's timeout (2026-10-29). A show the batch leaves out has no episodes.
+    /// </summary>
+    [Fact]
+    public void GetBaseItemDtos_Podcasts_CountTheirEpisodesInOneBatch()
+    {
+        var user = new User("user", "auth-provider", "reset-provider");
+        var sorted = new Podcast { Id = Guid.NewGuid(), Name = "A show sorted into folders" };
+        var empty = new Podcast { Id = Guid.NewGuid(), Name = "A show with nothing in it yet" };
+        var folder = new Folder { Id = Guid.NewGuid(), Name = "An ordinary folder" };
+        _libraryManagerMock
+            .Setup(x => x.GetPlayedAndTotalCountBatch(It.IsAny<IReadOnlyList<Guid>>(), user))
+            .Returns(new Dictionary<Guid, (int Played, int Total)> { [sorted.Id] = (3, 222) });
+        // What sits directly inside: for the sorted show, its handful of folders, which must never be its count.
+        _libraryManagerMock
+            .Setup(x => x.GetChildCountBatch(It.IsAny<IReadOnlyList<Guid>>(), It.IsAny<User?>()))
+            .Returns(new Dictionary<Guid, int> { [sorted.Id] = 8, [folder.Id] = 4 });
+        // A show counted on its own asks the library for its episodes; in a list that must not happen.
+        _libraryManagerMock
+            .Setup(x => x.GetItemsResult(It.IsAny<InternalItemsQuery>()))
+            .Returns(new QueryResult<BaseItem>(0, 99, Array.Empty<BaseItem>()));
+        var options = new DtoOptions(false) { EnableImages = false, EnableUserData = false, Fields = [ItemFields.ChildCount] };
+
+        var dtos = WithConfiguration(() => _dtoService.GetBaseItemDtos([sorted, empty, folder], options, user, skipVisibilityCheck: true));
+
+        Assert.Equal(222, dtos[0].ChildCount);
+        Assert.Equal(0, dtos[1].ChildCount);
+        Assert.Equal(4, dtos[2].ChildCount);
+        _libraryManagerMock.Verify(x => x.GetItemsResult(It.IsAny<InternalItemsQuery>()), Times.Never);
+        _libraryManagerMock.Verify(x => x.GetPlayedAndTotalCountBatch(It.IsAny<IReadOnlyList<Guid>>(), user), Times.Once);
+        _libraryManagerMock.Verify(
+            x => x.GetChildCountBatch(It.Is<IReadOnlyList<Guid>>(ids => ids.Contains(sorted.Id) || ids.Contains(empty.Id)), It.IsAny<User?>()),
+            Times.Never);
+    }
+
+    /// <summary>A list that asks for user data has counted its podcasts' episodes already, and that one batch serves both.</summary>
+    [Fact]
+    public void GetBaseItemDtos_Podcasts_ShareTheBatchTheirUserDataUses()
+    {
+        var user = new User("user", "auth-provider", "reset-provider");
+        var first = new Podcast { Id = Guid.NewGuid(), Name = "First" };
+        var second = new Podcast { Id = Guid.NewGuid(), Name = "Second" };
+        _userDataManagerMock
+            .Setup(x => x.GetUserDataBatch(It.IsAny<IReadOnlyList<BaseItem>>(), user))
+            .Returns(new Dictionary<Guid, UserItemData> { [first.Id] = new UserItemData { Key = "first" }, [second.Id] = new UserItemData { Key = "second" } });
+        _userDataManagerMock
+            .Setup(x => x.GetResumeUserDataBatch(It.IsAny<IReadOnlyList<BaseItem>>(), user))
+            .Returns(new Dictionary<Guid, VersionResumeData>());
+        _libraryManagerMock
+            .Setup(x => x.GetPlayedAndTotalCountBatch(It.IsAny<IReadOnlyList<Guid>>(), user))
+            .Returns(new Dictionary<Guid, (int Played, int Total)> { [first.Id] = (1, 7), [second.Id] = (0, 1199) });
+        _libraryManagerMock
+            .Setup(x => x.GetItemsResult(It.IsAny<InternalItemsQuery>()))
+            .Returns(new QueryResult<BaseItem>(0, 99, Array.Empty<BaseItem>()));
+        var options = new DtoOptions(false) { EnableImages = false, EnableUserData = true, Fields = [ItemFields.ChildCount, ItemFields.RecursiveItemCount] };
+
+        var dtos = WithConfiguration(() => _dtoService.GetBaseItemDtos([first, second], options, user, skipVisibilityCheck: true));
+
+        Assert.Equal(7, dtos[0].ChildCount);
+        Assert.Equal(1199, dtos[1].ChildCount);
+        Assert.Equal(7, dtos[0].RecursiveItemCount);
+        _libraryManagerMock.Verify(x => x.GetPlayedAndTotalCountBatch(It.IsAny<IReadOnlyList<Guid>>(), user), Times.Once);
+        _libraryManagerMock.Verify(x => x.GetItemsResult(It.IsAny<InternalItemsQuery>()), Times.Never);
+    }
+
+    /// <summary>
+    /// A podcast's own Details still count its episodes after the 12.4 merge (2026-10-31). One item on its own gets no
+    /// batch, and upstream's single-folder batch counts what sits directly inside a folder, which for a show sorted into
+    /// folders is its handful of folders.
+    /// </summary>
+    [Fact]
+    public void GetBaseItemDto_APodcastOnItsOwn_CountsItsEpisodes()
+    {
+        var user = new User("user", "auth-provider", "reset-provider");
+        var sorted = new Podcast { Id = Guid.NewGuid(), Name = "A show sorted into folders" };
+        _libraryManagerMock
+            .Setup(x => x.GetChildCountBatch(It.IsAny<IReadOnlyList<Guid>>(), It.IsAny<User?>()))
+            .Returns(new Dictionary<Guid, int> { [sorted.Id] = 8 });
+        _libraryManagerMock
+            .Setup(x => x.GetItemsResult(It.IsAny<InternalItemsQuery>()))
+            .Returns(new QueryResult<BaseItem>(0, 222, Array.Empty<BaseItem>()));
+        var options = new DtoOptions(false) { EnableImages = false, EnableUserData = false, Fields = [ItemFields.ChildCount] };
+
+        var dto = WithConfiguration(() => _dtoService.GetBaseItemDto(sorted, options, user));
+
+        Assert.Equal(222, dto.ChildCount);
+    }
+
+    /// <summary>
+    /// Runs a call with a server configuration in place, as a show counted on its own needs one, and puts the
+    /// previous one back.
+    /// </summary>
+    private static T WithConfiguration<T>(Func<T> call)
+    {
+        var previous = BaseItem.ConfigurationManager;
+        var configuration = new Mock<IServerConfigurationManager>();
+        configuration.Setup(x => x.Configuration).Returns(new ServerConfiguration());
+        BaseItem.ConfigurationManager = configuration.Object;
+        try
+        {
+            return call();
+        }
+        finally
+        {
+            BaseItem.ConfigurationManager = previous;
+        }
     }
 
     [Fact]

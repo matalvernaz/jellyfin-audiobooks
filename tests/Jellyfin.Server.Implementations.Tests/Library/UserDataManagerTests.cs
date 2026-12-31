@@ -17,13 +17,27 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Xunit;
 using AudioBook = MediaBrowser.Controller.Entities.AudioBook;
+using PodcastEpisode = MediaBrowser.Controller.Entities.Audio.PodcastEpisode;
 
 namespace Jellyfin.Server.Implementations.Tests.Library;
 
 public sealed class UserDataManagerTests : IDisposable
 {
+    /// <summary>
+    /// Runtime of a real book from the library. It does not land on a whole
+    /// millisecond, and neither do 3,143 of the 3,215 audiobooks measured
+    /// alongside it, so this is the ordinary case rather than an edge one.
+    /// </summary>
+    private const long BookRuntimeTicks = 441240671200;
+
+    /// <summary>
+    /// The same runtime as a client measuring in whole milliseconds reports it.
+    /// </summary>
+    private const long BookRuntimeAtMillisecondPrecision = 441240670000;
+
     private readonly SqliteConnection _connection;
     private readonly DbContextOptions<JellyfinDbContext> _dbOptions;
+    private readonly ServerConfiguration _configuration;
     private readonly UserDataManager _userDataManager;
     private readonly User _user;
 
@@ -44,8 +58,9 @@ public sealed class UserDataManagerTests : IDisposable
         var factory = new Mock<IDbContextFactory<JellyfinDbContext>>();
         factory.Setup(f => f.CreateDbContext()).Returns(CreateDbContext);
 
+        _configuration = new ServerConfiguration();
         var config = new Mock<IServerConfigurationManager>();
-        config.SetupGet(c => c.Configuration).Returns(new ServerConfiguration());
+        config.SetupGet(c => c.Configuration).Returns(_configuration);
 
         _userDataManager = new UserDataManager(config.Object, factory.Object);
         _user = new User("user", "auth-provider", "reset-provider")
@@ -118,7 +133,7 @@ public sealed class UserDataManagerTests : IDisposable
     public void GetUserData_NoPrimaryKeyRow_UsesNextCurrentKeyRow()
     {
         var item = CreateAudioBook();
-        var idKey = item.GetUserDataKeys()[1];
+        var idKey = item.Id.ToString();
 
         item.UserData = new List<UserData>
         {
@@ -198,7 +213,7 @@ public sealed class UserDataManagerTests : IDisposable
 
             // the stale id-key row is inserted first so selection by row order would return it
             ctx.UserData.AddRange(
-                CreateUserDataRow(fossilItem, fossilItem.GetUserDataKeys()[1], 111),
+                CreateUserDataRow(fossilItem, "Author-Series-0001Book Title", 111),
                 CreateUserDataRow(fossilItem, fossilItem.GetUserDataKeys()[0], 222),
                 CreateUserDataRow(retiredItem, "Author-Old Album-0001Old File Name", 333));
             ctx.SaveChanges();
@@ -252,5 +267,179 @@ public sealed class UserDataManagerTests : IDisposable
     {
         var item = CreateAudioBook();
         Assert.Throws<ArgumentNullException>(() => _userDataManager.GetUserData(null!, item));
+    }
+
+    [Fact]
+    public void MetadataChangesCannotReviveAnOldListeningPosition()
+    {
+        var item = CreateAudioBook();
+        var key = Assert.Single(item.GetUserDataKeys());
+        item.UserData = new List<UserData>
+        {
+            CreateUserDataRow(item, "Author-Series-0001Book Title", 111),
+            CreateUserDataRow(item, key, 222)
+        };
+        item.Name = "Repaired title";
+        item.IndexNumber = 2;
+        Assert.Equal(key, Assert.Single(item.GetUserDataKeys()));
+        var observed = _userDataManager.GetUserData(_user, item);
+        Assert.NotNull(observed);
+        Assert.Equal(222, observed.PlaybackPositionTicks);
+    }
+
+    [Fact]
+    public void ABookWithUnknownRuntimeKeepsItsReportedPosition()
+    {
+        var item = CreateAudioBook();
+        var data = new MediaBrowser.Controller.Entities.UserItemData { Key = item.Id.ToString() };
+        var position = TimeSpan.FromMinutes(12).Ticks;
+        Assert.False(_userDataManager.UpdatePlayState(item, data, position));
+        Assert.False(data.Played);
+        Assert.Equal(position, data.PlaybackPositionTicks);
+    }
+
+    [Fact]
+    public void UpdatePlayState_AudioBookEndReportedInWholeMilliseconds_MarksPlayed()
+    {
+        _configuration.MaxAudiobookResume = 0;
+        var (item, data) = CreateAudioBookWithRuntime();
+
+        _userDataManager.UpdatePlayState(item, data, BookRuntimeAtMillisecondPrecision);
+
+        Assert.True(data.Played);
+        Assert.Equal(0L, data.PlaybackPositionTicks);
+    }
+
+    [Fact]
+    public void UpdatePlayState_AudioBookMinutesFromEnd_KeepsPositionWithNoEndWindow()
+    {
+        _configuration.MaxAudiobookResume = 0;
+        var (item, data) = CreateAudioBookWithRuntime();
+        var threeMinutesFromEnd = BookRuntimeTicks - (3 * TimeSpan.TicksPerMinute);
+
+        _userDataManager.UpdatePlayState(item, data, threeMinutesFromEnd);
+
+        Assert.False(data.Played);
+        Assert.Equal(threeMinutesFromEnd, data.PlaybackPositionTicks);
+    }
+
+    [Fact]
+    public void UpdatePlayState_AudioBookMinutesFromEnd_DiscardsPositionUnderTheDefaultEndWindow()
+    {
+        // Pins the stock behaviour this server's configuration turns off: a
+        // five-minute window at the end that calls a book finished and throws
+        // the resume point away with it.
+        var (item, data) = CreateAudioBookWithRuntime();
+
+        _userDataManager.UpdatePlayState(item, data, BookRuntimeTicks - (3 * TimeSpan.TicksPerMinute));
+
+        Assert.True(data.Played);
+        Assert.Equal(0L, data.PlaybackPositionTicks);
+    }
+
+    [Fact]
+    public void UpdatePlayState_AudioBookInsideOpeningWindow_DiscardsPositionUnplayed()
+    {
+        _configuration.MaxAudiobookResume = 0;
+        var (item, data) = CreateAudioBookWithRuntime();
+
+        _userDataManager.UpdatePlayState(item, data, 4 * TimeSpan.TicksPerMinute);
+
+        Assert.False(data.Played);
+        Assert.Equal(0L, data.PlaybackPositionTicks);
+    }
+
+    /// <summary>An hour-long episode stopped in its third minute keeps its place; under the film rules it lost it.</summary>
+    [Fact]
+    public void UpdatePlayState_PodcastEpisodeEarlyOn_KeepsItsPlace()
+    {
+        var (item, data) = CreatePodcastEpisodeWithRuntime(TimeSpan.FromHours(1));
+        var twoMinutes = 2 * TimeSpan.TicksPerMinute;
+
+        Assert.False(_userDataManager.UpdatePlayState(item, data, twoMinutes));
+
+        Assert.False(data.Played);
+        Assert.Equal(twoMinutes, data.PlaybackPositionTicks);
+    }
+
+    /// <summary>Six minutes before the end is not the end; under the film rules (90%) it was.</summary>
+    [Fact]
+    public void UpdatePlayState_PodcastEpisodeMinutesFromEnd_KeepsItsPlace()
+    {
+        var (item, data) = CreatePodcastEpisodeWithRuntime(TimeSpan.FromHours(1));
+        var sixMinutesFromEnd = item.RunTimeTicks!.Value - (6 * TimeSpan.TicksPerMinute);
+
+        Assert.False(_userDataManager.UpdatePlayState(item, data, sixMinutesFromEnd));
+
+        Assert.False(data.Played);
+        Assert.Equal(sixMinutesFromEnd, data.PlaybackPositionTicks);
+    }
+
+    /// <summary>A four-minute episode is not played the moment it starts; under the film rules anything under five minutes was.</summary>
+    [Fact]
+    public void UpdatePlayState_ShortPodcastEpisode_IsNotPlayedAtItsStart()
+    {
+        var (item, data) = CreatePodcastEpisodeWithRuntime(TimeSpan.FromMinutes(4));
+        var halfAMinute = 30 * TimeSpan.TicksPerSecond;
+
+        Assert.False(_userDataManager.UpdatePlayState(item, data, halfAMinute));
+
+        Assert.False(data.Played);
+        Assert.Equal(halfAMinute, data.PlaybackPositionTicks);
+    }
+
+    [Fact]
+    public void UpdatePlayState_PodcastEpisodeInsideTheOutro_IsPlayed()
+    {
+        var (item, data) = CreatePodcastEpisodeWithRuntime(TimeSpan.FromHours(1));
+
+        Assert.True(_userDataManager.UpdatePlayState(item, data, item.RunTimeTicks!.Value - (45 * TimeSpan.TicksPerSecond)));
+
+        Assert.True(data.Played);
+        Assert.Equal(0L, data.PlaybackPositionTicks);
+    }
+
+    [Fact]
+    public void UpdatePlayState_PodcastEpisodeFirstSeconds_AreNotAPlace()
+    {
+        var (item, data) = CreatePodcastEpisodeWithRuntime(TimeSpan.FromHours(1));
+
+        Assert.False(_userDataManager.UpdatePlayState(item, data, 10 * TimeSpan.TicksPerSecond));
+
+        Assert.False(data.Played);
+        Assert.Equal(0L, data.PlaybackPositionTicks);
+    }
+
+    /// <summary>The windows are the server's to set, in seconds.</summary>
+    [Fact]
+    public void UpdatePlayState_PodcastWindows_FollowTheConfiguration()
+    {
+        _configuration.MinPodcastResumeSeconds = 0;
+        _configuration.MaxPodcastResumeSeconds = 600;
+        var (item, data) = CreatePodcastEpisodeWithRuntime(TimeSpan.FromHours(1));
+
+        Assert.False(_userDataManager.UpdatePlayState(item, data, 5 * TimeSpan.TicksPerSecond));
+        Assert.Equal(5 * TimeSpan.TicksPerSecond, data.PlaybackPositionTicks);
+
+        Assert.True(_userDataManager.UpdatePlayState(item, data, item.RunTimeTicks!.Value - (9 * TimeSpan.TicksPerMinute)));
+        Assert.True(data.Played);
+    }
+
+    private (PodcastEpisode Item, UserItemData Data) CreatePodcastEpisodeWithRuntime(TimeSpan runtime)
+    {
+        var item = new PodcastEpisode
+        {
+            Id = Guid.NewGuid(),
+            Name = "Episode",
+            RunTimeTicks = runtime.Ticks
+        };
+        return (item, new UserItemData { Key = item.GetUserDataKeys()[0] });
+    }
+
+    private (AudioBook Item, UserItemData Data) CreateAudioBookWithRuntime()
+    {
+        var item = CreateAudioBook();
+        item.RunTimeTicks = BookRuntimeTicks;
+        return (item, new UserItemData { Key = item.GetUserDataKeys()[0] });
     }
 }

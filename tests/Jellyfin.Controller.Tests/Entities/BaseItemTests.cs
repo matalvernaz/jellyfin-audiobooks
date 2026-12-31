@@ -186,6 +186,22 @@ public class BaseItemTests
         => Assert.Equal("The Matrix", BaseItem.GetSortName("  The Matrix", false, new ServerConfiguration()));
 
     [Fact]
+    public void OfficialRatingForComparison_CyclicParents_ReturnsNull()
+    {
+        var first = new Video { Id = Guid.NewGuid() };
+        var second = new Video { Id = Guid.NewGuid() };
+        first.ParentId = second.Id;
+        second.ParentId = first.Id;
+
+        var libraryManager = new Mock<ILibraryManager>();
+        libraryManager.Setup(x => x.GetItemById(first.Id)).Returns(first);
+        libraryManager.Setup(x => x.GetItemById(second.Id)).Returns(second);
+        BaseItem.LibraryManager = libraryManager.Object;
+
+        Assert.Null(first.OfficialRatingForComparison);
+    }
+
+    [Fact]
     public void SortName_ForcedSortName_IsCleanedLikeAutoSortName()
     {
         var configManager = new Mock<IServerConfigurationManager>();

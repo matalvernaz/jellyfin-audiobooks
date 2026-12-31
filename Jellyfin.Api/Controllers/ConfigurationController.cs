@@ -6,6 +6,8 @@ using Jellyfin.Api.Attributes;
 using Jellyfin.Extensions.Json;
 using MediaBrowser.Common.Api;
 using MediaBrowser.Controller.Configuration;
+using MediaBrowser.Controller.Conversions;
+using MediaBrowser.Controller.LibraryNotices;
 using MediaBrowser.Controller.MediaEncoding;
 using MediaBrowser.Model.Branding;
 using MediaBrowser.Model.Configuration;
@@ -88,10 +90,12 @@ public class ConfigurationController : BaseJellyfinApiController
     /// <param name="key">Configuration key.</param>
     /// <param name="configuration">Configuration.</param>
     /// <response code="204">Named configuration updated.</response>
+    /// <response code="400">The library notices' or the smaller copies' configuration has a value out of range; the body says which.</response>
     /// <returns>Update status.</returns>
     [HttpPost("Configuration/{key}")]
     [Authorize(Policy = Policies.RequiresElevation)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public ActionResult UpdateNamedConfiguration([FromRoute, Required] string key, [FromBody, Required] JsonDocument configuration)
     {
         var configurationType = _configurationManager.GetConfigurationType(key);
@@ -102,7 +106,22 @@ public class ConfigurationController : BaseJellyfinApiController
             throw new ArgumentException("Body doesn't contain a valid configuration");
         }
 
-        _configurationManager.SaveConfiguration(key, deserializedConfiguration);
+        try
+        {
+            _configurationManager.SaveConfiguration(key, deserializedConfiguration);
+        }
+        catch (ArgumentException) when (deserializedConfiguration is LibraryNoticeConfiguration notices && notices.Problem() is { } problem)
+        {
+            // Fork: a library notice number out of range is refused with which one and its range. Outside development the
+            // middleware answers an ArgumentException with no reason at all.
+            return BadRequest(problem);
+        }
+        catch (ArgumentException) when (deserializedConfiguration is ConversionConfiguration conversions && conversions.Problem() is { } problem)
+        {
+            // Fork: the same for the smaller copies' folder and numbers.
+            return BadRequest(problem);
+        }
+
         return NoContent();
     }
 

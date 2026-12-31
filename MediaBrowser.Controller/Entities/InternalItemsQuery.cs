@@ -275,6 +275,8 @@ namespace MediaBrowser.Controller.Entities
 
         public bool? HasSubtitles { get; set; }
 
+        public bool? HasAudioDescription { get; set; }
+
         public bool? HasSpecialFeature { get; set; }
 
         public bool? HasTrailer { get; set; }

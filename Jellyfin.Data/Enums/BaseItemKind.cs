@@ -134,6 +134,16 @@ namespace Jellyfin.Data.Enums
         PlaylistsFolder,
 
         /// <summary>
+        /// Item is a podcast: a folder of episodes a feed keeps adding to.
+        /// </summary>
+        Podcast,
+
+        /// <summary>
+        /// Item is one episode of a podcast.
+        /// </summary>
+        PodcastEpisode,
+
+        /// <summary>
         /// Item is program.
         /// </summary>
         Program,

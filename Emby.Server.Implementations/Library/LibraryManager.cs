@@ -1237,6 +1237,69 @@ namespace Emby.Server.Implementations.Library
         }
 
         /// <inheritdoc />
+        public IReadOnlyDictionary<string, Person> GetPeopleByNames(IReadOnlyCollection<string> names)
+        {
+            ArgumentNullException.ThrowIfNull(names);
+
+            // Exact names, as GetPerson takes them: two spellings that differ only by case are two
+            // paths, and so two ids, unless the server is set to normalise them.
+            var idsByName = new Dictionary<string, Guid>(StringComparer.Ordinal);
+            foreach (var name in names)
+            {
+                if (name is null || idsByName.ContainsKey(name))
+                {
+                    continue;
+                }
+
+                try
+                {
+                    idsByName[name] = GetPersonId(name);
+                }
+                catch (Exception ex)
+                {
+                    // One unusable name must not cost the rest of the set their people.
+                    _logger.LogError(ex, "Error getting person {Name}", name);
+                }
+            }
+
+            // What GetItemById does for one id, done for all of them: the cache first, then the
+            // repository, and the repository once for everything the cache did not hold.
+            var itemsById = new Dictionary<Guid, BaseItem>();
+            var uncachedIds = new List<Guid>();
+            foreach (var id in idsByName.Values.Distinct())
+            {
+                if (_cache.TryGet(id, out var cached))
+                {
+                    itemsById[id] = cached;
+                }
+                else
+                {
+                    uncachedIds.Add(id);
+                }
+            }
+
+            if (uncachedIds.Count > 0)
+            {
+                foreach (var item in _itemRepository.RetrieveItems(uncachedIds))
+                {
+                    RegisterItem(item);
+                    itemsById[item.Id] = item;
+                }
+            }
+
+            var people = new Dictionary<string, Person>(StringComparer.Ordinal);
+            foreach (var (name, id) in idsByName)
+            {
+                if (itemsById.TryGetValue(id, out var item) && item is Person person)
+                {
+                    people[name] = person;
+                }
+            }
+
+            return people;
+        }
+
+        /// <inheritdoc />
         public Person GetOrCreatePerson(string name)
         {
             var existing = GetPerson(name);

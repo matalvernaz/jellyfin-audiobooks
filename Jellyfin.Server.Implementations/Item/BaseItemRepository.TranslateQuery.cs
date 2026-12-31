@@ -67,6 +67,54 @@ public sealed partial class BaseItemRepository
             || (e.PrimaryVersionId != null && playedGroupIds.Contains(e.PrimaryVersionId.Value));
     }
 
+    // The query's filter on item type, or null when it names no types. Built afresh on every call, as EF rejects
+    // a query tree that holds one lambda twice.
+    private Expression<Func<BaseItemEntity, bool>>? BuildItemTypeFilter(InternalItemsQuery filter)
+    {
+        // Only specify excluded types if no included types are specified
+        if (filter.IncludeItemTypes.Length == 0)
+        {
+            var excludeTypes = filter.ExcludeItemTypes;
+            if (excludeTypes.Length == 1)
+            {
+                if (_itemTypeLookup.BaseItemKindNames.TryGetValue(excludeTypes[0], out var excludeTypeName))
+                {
+                    return e => e.Type != excludeTypeName;
+                }
+            }
+            else if (excludeTypes.Length > 1)
+            {
+                var excludeTypeName = new List<string>();
+                foreach (var excludeType in excludeTypes)
+                {
+                    if (_itemTypeLookup.BaseItemKindNames.TryGetValue(excludeType, out var baseItemKindName))
+                    {
+                        excludeTypeName.Add(baseItemKindName!);
+                    }
+                }
+
+                return e => !excludeTypeName.Contains(e.Type);
+            }
+
+            return null;
+        }
+
+        string[] types = filter.IncludeItemTypes.Select(f => _itemTypeLookup.BaseItemKindNames.GetValueOrDefault(f)).Where(e => e != null).ToArray()!;
+        return types.OneOrManyExpressionBuilder<BaseItemEntity, string>(f => f.Type);
+    }
+
+    // The query's filter on media type, or null when it names none. Built afresh on every call, like the one above.
+    private static Expression<Func<BaseItemEntity, bool>>? BuildMediaTypeFilter(InternalItemsQuery filter)
+    {
+        if (filter.MediaTypes.Length == 0)
+        {
+            return null;
+        }
+
+        var mediaTypes = filter.MediaTypes.Select(f => f.ToString()).ToArray();
+        return mediaTypes.OneOrManyExpressionBuilder<BaseItemEntity, string?>(e => e.MediaType);
+    }
+
     // "und" is the language filters' stand-in for a track that declares no language at all.
     private static string NormalizeLanguage(string language)
         => string.Equals(language, "und", StringComparison.OrdinalIgnoreCase) ? "und" : language;
@@ -285,35 +333,10 @@ public sealed partial class BaseItemRepository
 
         var includeTypes = filter.IncludeItemTypes;
 
-        // Only specify excluded types if no included types are specified
-        if (filter.IncludeItemTypes.Length == 0)
+        var itemTypeFilter = BuildItemTypeFilter(filter);
+        if (itemTypeFilter is not null)
         {
-            var excludeTypes = filter.ExcludeItemTypes;
-            if (excludeTypes.Length == 1)
-            {
-                if (_itemTypeLookup.BaseItemKindNames.TryGetValue(excludeTypes[0], out var excludeTypeName))
-                {
-                    baseQuery = baseQuery.Where(e => e.Type != excludeTypeName);
-                }
-            }
-            else if (excludeTypes.Length > 1)
-            {
-                var excludeTypeName = new List<string>();
-                foreach (var excludeType in excludeTypes)
-                {
-                    if (_itemTypeLookup.BaseItemKindNames.TryGetValue(excludeType, out var baseItemKindName))
-                    {
-                        excludeTypeName.Add(baseItemKindName!);
-                    }
-                }
-
-                baseQuery = baseQuery.Where(e => !excludeTypeName.Contains(e.Type));
-            }
-        }
-        else
-        {
-            string[] types = includeTypes.Select(f => _itemTypeLookup.BaseItemKindNames.GetValueOrDefault(f)).Where(e => e != null).ToArray()!;
-            baseQuery = baseQuery.WhereOneOrMany(types, f => f.Type);
+            baseQuery = baseQuery.Where(itemTypeFilter);
         }
 
         if (filter.ChannelIds.Count > 0)
@@ -575,10 +598,10 @@ public sealed partial class BaseItemRepository
             var resumableFolderTypes = _resumableFolderKinds
                 .Select(kind => _itemTypeLookup.BaseItemKindNames.GetValueOrDefault(kind))
                 .ToArray();
-            var folderIsResumableFilter = IsFolderFilter.And(e => resumableFolderTypes.Contains(e.Type))
-                .And(BuildHasDescendantFilter(context, inProgressLeafItems)
-                    .Or(BuildHasDescendantFilter(context, leafItems.Where(BuildLeafIsPlayedFilter(context, userId)))
-                        .And(BuildHasDescendantFilter(context, leafItems.Where(BuildLeafIsPlayedFilter(context, userId).Not())))));
+            var isResumableFolderKind = IsFolderFilter.And(e => resumableFolderTypes.Contains(e.Type));
+            var hasResumableDescendants = BuildHasDescendantFilter(context, inProgressLeafItems)
+                .Or(BuildHasDescendantFilter(context, leafItems.Where(BuildLeafIsPlayedFilter(context, userId)))
+                    .And(BuildHasDescendantFilter(context, leafItems.Where(BuildLeafIsPlayedFilter(context, userId).Not()))));
 
             if (isResumable)
             {
@@ -586,7 +609,23 @@ public sealed partial class BaseItemRepository
                 // Match each version on its own progress rather than coalescing onto the primary.
                 var inProgressIds = inProgress.Select(ud => ud.ItemId);
 
-                baseQuery = baseQuery.Where(folderIsResumableFilter
+                // Weighing a folder's descendants is by far the costliest test here, and a resume list that names
+                // media types or leaf item types can return no Series or Season at all. The query's own filters on
+                // item type and media type hold for every row it returns, so testing them on a folder first changes
+                // no result, and lets the database set such a folder aside without weighing what it holds. SQLite
+                // carries a filter into each side of an OR by itself only when it is a plain comparison, such as
+                // one on a single type. A filter on a list of values, or one that excludes, it tests after the OR,
+                // and so after every folder's descendants.
+                var folderIsResumableFilter = isResumableFolderKind;
+                foreach (var ownFilter in new[] { BuildItemTypeFilter(filter), BuildMediaTypeFilter(filter) })
+                {
+                    if (ownFilter is not null)
+                    {
+                        folderIsResumableFilter = folderIsResumableFilter.And(ownFilter);
+                    }
+                }
+
+                baseQuery = baseQuery.Where(folderIsResumableFilter.And(hasResumableDescendants)
                     .Or(IsFolderFilter.Not().And(e => inProgressIds.Contains(e.Id))));
 
                 // When several versions of the same item are in progress, keep only the most recently played one, use id as tiebreaker.
@@ -613,7 +652,7 @@ public sealed partial class BaseItemRepository
                 var resumableMovieIds = inProgress
                     .Join(context.BaseItems, ud => ud.ItemId, bi => bi.Id, (ud, bi) => bi.PrimaryVersionId ?? bi.Id);
 
-                baseQuery = baseQuery.Where(IsFolderFilter.And(folderIsResumableFilter.Not())
+                baseQuery = baseQuery.Where(IsFolderFilter.And(isResumableFolderKind.And(hasResumableDescendants).Not())
                     .Or(IsFolderFilter.Not().And(e => !resumableMovieIds.Contains(e.Id))));
             }
         }
@@ -921,6 +960,31 @@ public sealed partial class BaseItemRepository
             }
         }
 
+        if (filter.HasAudioDescription.HasValue)
+        {
+            var criteria = new HasAudioDescription();
+            // One definition of "described" for leaves and folders alike. HasSubtitles can afford to
+            // spell its predicate out again inline because it is a single comparison; this one is a
+            // list of title patterns and a second copy would drift the first time one was added.
+            var describedItems = DescendantQueryHelper.MatchingMediaOwnerIds(context, criteria);
+            var versionsDescribed = DescendantQueryHelper.GetPrimaryVersionIdsMatching(context, criteria);
+            var foldersDescribed = DescendantQueryHelper.GetFolderIdsMatching(context, criteria);
+            if (filter.HasAudioDescription.Value)
+            {
+                baseQuery = baseQuery
+                    .Where(e =>
+                        (!e.IsFolder && (describedItems.Contains(e.Id) || versionsDescribed.Contains(e.Id)))
+                        || (e.IsFolder && foldersDescribed.Contains(e.Id)));
+            }
+            else
+            {
+                baseQuery = baseQuery
+                    .Where(e =>
+                        (!e.IsFolder && !describedItems.Contains(e.Id) && !versionsDescribed.Contains(e.Id))
+                        || (e.IsFolder && !foldersDescribed.Contains(e.Id)));
+            }
+        }
+
         if (filter.SubtitleLanguages.Count > 0)
         {
             var criteria = new HasMediaStreamType(MediaStreamTypeEntity.Subtitle, filter.SubtitleLanguages);
@@ -1041,10 +1105,10 @@ public sealed partial class BaseItemRepository
             }
         }
 
-        if (filter.MediaTypes.Length > 0)
+        var mediaTypeFilter = BuildMediaTypeFilter(filter);
+        if (mediaTypeFilter is not null)
         {
-            var mediaTypes = filter.MediaTypes.Select(f => f.ToString()).ToArray();
-            baseQuery = baseQuery.WhereOneOrMany(mediaTypes, e => e.MediaType);
+            baseQuery = baseQuery.Where(mediaTypeFilter);
         }
 
         if (filter.ItemIds.Length > 0)

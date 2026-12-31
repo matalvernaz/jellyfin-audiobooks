@@ -1,0 +1,643 @@
+{
+ "book": "04 - Inheritance",
+ "asin": "B005ZWA2P6",
+ "measuredAt": "2026-10-08 live DB (research copy)",
+ "runTimeTicks": 1130841613106,
+ "firstFile": "/media/books/Christopher Paolini/04 - Inheritance/Inheritance - 01.mp3",
+ "chapterStartsTicks": [
+  0,
+  17060253330,
+  23110266660,
+  30070719990,
+  39171013320,
+  43871026650,
+  50961439980,
+  62621693310,
+  75671906640,
+  86872079970,
+  98892333300,
+  106692666630,
+  126482799960,
+  140503213289,
+  147963346619,
+  165543439949,
+  173573813279,
+  200844026609,
+  219214319939,
+  243674733269,
+  270444906598,
+  298962879928,
+  311033173258,
+  320323546588,
+  331903879918,
+  352533893248,
+  367824386578,
+  387654479908,
+  400804773238,
+  403245066568,
+  416785239898,
+  445865533228,
+  462395866558,
+  486106039887,
+  500596253217,
+  524856506547,
+  540216839877,
+  580667373207,
+  594847626537,
+  617378079867,
+  636308173197,
+  665558386527,
+  684298759857,
+  706859093187,
+  713129426517,
+  718089359847,
+  739139853177,
+  740519946507,
+  752700399837,
+  772030453167,
+  781150906497,
+  792410839826,
+  809001293156,
+  834391586486,
+  875091959816,
+  911122413146,
+  940402866476,
+  946343079806,
+  967063093136,
+  990843466466,
+  1003543759796,
+  1027594133126,
+  1050864386456,
+  1063094519786,
+  1081784853116,
+  1100905026446,
+  1112545479776
+ ],
+ "chapterNames": [
+  "Inheritance - 01",
+  "Inheritance - 02",
+  "Inheritance - 03",
+  "Inheritance - 04",
+  "Inheritance - 05",
+  "Inheritance - 06",
+  "Inheritance - 07",
+  "Inheritance - 08",
+  "Inheritance - 09",
+  "Inheritance - 10",
+  "Inheritance - 11",
+  "Inheritance - 12",
+  "Inheritance - 13",
+  "Inheritance - 14",
+  "Inheritance - 15",
+  "Inheritance - 16",
+  "Inheritance - 17",
+  "Inheritance - 18",
+  "Inheritance - 19",
+  "Inheritance - 20",
+  "Inheritance - 21",
+  "Inheritance - 22",
+  "Inheritance - 23",
+  "Inheritance - 24",
+  "Inheritance - 25",
+  "Inheritance - 26",
+  "Inheritance - 27",
+  "Inheritance - 28",
+  "Inheritance - 29",
+  "Inheritance - 30",
+  "Inheritance - 31",
+  "Inheritance - 32",
+  "Inheritance - 33",
+  "Inheritance - 34",
+  "Inheritance - 35",
+  "Inheritance - 36",
+  "Inheritance - 37",
+  "Inheritance - 38",
+  "Inheritance - 39",
+  "Inheritance - 40",
+  "Inheritance - 41",
+  "Inheritance - 42",
+  "Inheritance - 43",
+  "Inheritance - 44",
+  "Inheritance - 45",
+  "Inheritance - 46",
+  "Inheritance - 47",
+  "Inheritance - 48",
+  "Inheritance - 49",
+  "Inheritance - 50",
+  "Inheritance - 51",
+  "Inheritance - 52",
+  "Inheritance - 53",
+  "Inheritance - 54",
+  "Inheritance - 55",
+  "Inheritance - 56",
+  "Inheritance - 57",
+  "Inheritance - 58",
+  "Inheritance - 59",
+  "Inheritance - 60",
+  "Inheritance - 61",
+  "Inheritance - 62",
+  "Inheritance - 63",
+  "Inheritance - 64",
+  "Inheritance - 65",
+  "Inheritance - 66",
+  "Inheritance - 67"
+ ],
+ "audnex": {
+  "asin": "B005ZWA2P6",
+  "brandIntroDurationMs": 3970,
+  "brandOutroDurationMs": 4945,
+  "chapters": [
+   {
+    "lengthMs": 40081,
+    "startOffsetMs": 0,
+    "startOffsetSec": 0,
+    "title": "Opening Credits"
+   },
+   {
+    "lengthMs": 1676732,
+    "startOffsetMs": 40081,
+    "startOffsetSec": 40,
+    "title": "Into the Breach"
+   },
+   {
+    "lengthMs": 604322,
+    "startOffsetMs": 1716813,
+    "startOffsetSec": 1716,
+    "title": "Hammerfall"
+   },
+   {
+    "lengthMs": 697040,
+    "startOffsetMs": 2321135,
+    "startOffsetSec": 2321,
+    "title": "Shadows on the Horizon"
+   },
+   {
+    "lengthMs": 909990,
+    "startOffsetMs": 3018175,
+    "startOffsetSec": 3018,
+    "title": "King Cat"
+   },
+   {
+    "lengthMs": 470273,
+    "startOffsetMs": 3928165,
+    "startOffsetSec": 3928,
+    "title": "Aftermath"
+   },
+   {
+    "lengthMs": 688820,
+    "startOffsetMs": 4398438,
+    "startOffsetSec": 4398,
+    "title": "Memories of the Dead"
+   },
+   {
+    "lengthMs": 1166431,
+    "startOffsetMs": 5087258,
+    "startOffsetSec": 5087,
+    "title": "What Is a Man?"
+   },
+   {
+    "lengthMs": 1306354,
+    "startOffsetMs": 6253689,
+    "startOffsetSec": 6253,
+    "title": "The Price of Power"
+   },
+   {
+    "lengthMs": 1119666,
+    "startOffsetMs": 7560043,
+    "startOffsetSec": 7560,
+    "title": "Rudely into the Light.."
+   },
+   {
+    "lengthMs": 1182336,
+    "startOffsetMs": 8679709,
+    "startOffsetSec": 8679,
+    "title": "A Cradle Song"
+   },
+   {
+    "lengthMs": 779284,
+    "startOffsetMs": 9862045,
+    "startOffsetSec": 9862,
+    "title": "No Rest for the Weary"
+   },
+   {
+    "lengthMs": 1200147,
+    "startOffsetMs": 10641329,
+    "startOffsetSec": 10641,
+    "title": "Dancing with Swords"
+   },
+   {
+    "lengthMs": 779424,
+    "startOffsetMs": 11841476,
+    "startOffsetSec": 11841,
+    "title": "No Honor, No Glory, Only Blisters in Unfortunate Places"
+   },
+   {
+    "lengthMs": 1402856,
+    "startOffsetMs": 12620900,
+    "startOffsetSec": 12620,
+    "title": "Mooneater"
+   },
+   {
+    "lengthMs": 726180,
+    "startOffsetMs": 14023756,
+    "startOffsetSec": 14023,
+    "title": "Rumors and Writing"
+   },
+   {
+    "lengthMs": 1757820,
+    "startOffsetMs": 14749936,
+    "startOffsetSec": 14749,
+    "title": "Aroughs"
+   },
+   {
+    "lengthMs": 803085,
+    "startOffsetMs": 16507756,
+    "startOffsetSec": 16507,
+    "title": "Dras-Leona"
+   },
+   {
+    "lengthMs": 1473883,
+    "startOffsetMs": 17310841,
+    "startOffsetSec": 17310,
+    "title": "A Toss of the Bones"
+   },
+   {
+    "lengthMs": 1233633,
+    "startOffsetMs": 18784724,
+    "startOffsetSec": 18784,
+    "title": "My Friend, My Enemy"
+   },
+   {
+    "lengthMs": 1837325,
+    "startOffsetMs": 20018357,
+    "startOffsetSec": 20018,
+    "title": "A Flour Made of Flame"
+   },
+   {
+    "lengthMs": 2426299,
+    "startOffsetMs": 21855682,
+    "startOffsetSec": 21855,
+    "title": "Dust and Ashes"
+   },
+   {
+    "lengthMs": 912995,
+    "startOffsetMs": 24281981,
+    "startOffsetSec": 24281,
+    "title": "Interregnum"
+   },
+   {
+    "lengthMs": 1765357,
+    "startOffsetMs": 25194976,
+    "startOffsetSec": 25194,
+    "title": "Thardsvergûndnzmal"
+   },
+   {
+    "lengthMs": 2809707,
+    "startOffsetMs": 26960333,
+    "startOffsetSec": 26960,
+    "title": "The Way of Knowing"
+   },
+   {
+    "lengthMs": 1206926,
+    "startOffsetMs": 29770040,
+    "startOffsetSec": 29770,
+    "title": "A Heart-to-Heart"
+   },
+   {
+    "lengthMs": 930029,
+    "startOffsetMs": 30976966,
+    "startOffsetSec": 30976,
+    "title": "Discovery"
+   },
+   {
+    "lengthMs": 1158420,
+    "startOffsetMs": 31906995,
+    "startOffsetSec": 31906,
+    "title": "Decisions"
+   },
+   {
+    "lengthMs": 2043774,
+    "startOffsetMs": 33065415,
+    "startOffsetSec": 33065,
+    "title": "Under Hill and Stone"
+   },
+   {
+    "lengthMs": 1529706,
+    "startOffsetMs": 35109189,
+    "startOffsetSec": 35109,
+    "title": "To Feed a God"
+   },
+   {
+    "lengthMs": 1983587,
+    "startOffsetMs": 36638895,
+    "startOffsetSec": 36638,
+    "title": "Infidels on the Loose"
+   },
+   {
+    "lengthMs": 261060,
+    "startOffsetMs": 38622482,
+    "startOffsetSec": 38622,
+    "title": "The Tolling of the Bell"
+   },
+   {
+    "lengthMs": 1034636,
+    "startOffsetMs": 38883542,
+    "startOffsetSec": 38883,
+    "title": "Black-Shrike-Thorn-Cave"
+   },
+   {
+    "lengthMs": 243647,
+    "startOffsetMs": 39918178,
+    "startOffsetSec": 39918,
+    "title": "Hammer and Helm"
+   },
+   {
+    "lengthMs": 1354791,
+    "startOffsetMs": 40161825,
+    "startOffsetSec": 40161,
+    "title": "And the Walls Fell.."
+   },
+   {
+    "lengthMs": 1330705,
+    "startOffsetMs": 41516616,
+    "startOffsetSec": 41516,
+    "title": "By the Banks of Lake Leona"
+   },
+   {
+    "lengthMs": 1559297,
+    "startOffsetMs": 42847321,
+    "startOffsetSec": 42847,
+    "title": "The Word of a Rider"
+   },
+   {
+    "lengthMs": 1651843,
+    "startOffsetMs": 44406618,
+    "startOffsetSec": 44406,
+    "title": "Conclave of Kings"
+   },
+   {
+    "lengthMs": 1033017,
+    "startOffsetMs": 46058461,
+    "startOffsetSec": 46058,
+    "title": "A Maze Without End"
+   },
+   {
+    "lengthMs": 1337995,
+    "startOffsetMs": 47091478,
+    "startOffsetSec": 47091,
+    "title": "Fragments, Half-Seen and Indistinct"
+   },
+   {
+    "lengthMs": 1430349,
+    "startOffsetMs": 48429473,
+    "startOffsetSec": 48429,
+    "title": "Questions Unanswered"
+   },
+   {
+    "lengthMs": 732479,
+    "startOffsetMs": 49859822,
+    "startOffsetSec": 49859,
+    "title": "Departure"
+   },
+   {
+    "lengthMs": 1693820,
+    "startOffsetMs": 50592301,
+    "startOffsetSec": 50592,
+    "title": "The Torment of Uncertainty"
+   },
+   {
+    "lengthMs": 1517354,
+    "startOffsetMs": 52286121,
+    "startOffsetSec": 52286,
+    "title": "The Hall of the Soothsayer"
+   },
+   {
+    "lengthMs": 2271762,
+    "startOffsetMs": 53803475,
+    "startOffsetSec": 53803,
+    "title": "On the Wings of a Dragon"
+   },
+   {
+    "lengthMs": 1773804,
+    "startOffsetMs": 56075237,
+    "startOffsetSec": 56075,
+    "title": "The Sound of His Voice, the Touch of His Hand"
+   },
+   {
+    "lengthMs": 1419017,
+    "startOffsetMs": 57849041,
+    "startOffsetSec": 57849,
+    "title": "Small Rebellions"
+   },
+   {
+    "lengthMs": 2253984,
+    "startOffsetMs": 59268058,
+    "startOffsetSec": 59268,
+    "title": "A Crown of Ice and Snow"
+   },
+   {
+    "lengthMs": 1873664,
+    "startOffsetMs": 61522042,
+    "startOffsetSec": 61522,
+    "title": "Burrow Grubs"
+   },
+   {
+    "lengthMs": 1440020,
+    "startOffsetMs": 63395706,
+    "startOffsetSec": 63395,
+    "title": "Amid the Ruins"
+   },
+   {
+    "lengthMs": 1486483,
+    "startOffsetMs": 64835726,
+    "startOffsetSec": 64835,
+    "title": "Snalglí for Two"
+   },
+   {
+    "lengthMs": 600466,
+    "startOffsetMs": 66322209,
+    "startOffsetSec": 66322,
+    "title": "The Rock of Kuthian"
+   },
+   {
+    "lengthMs": 1253206,
+    "startOffsetMs": 66922675,
+    "startOffsetSec": 66922,
+    "title": "And All the World a Dream"
+   },
+   {
+    "lengthMs": 2256515,
+    "startOffsetMs": 68175881,
+    "startOffsetSec": 68175,
+    "title": "A Question of Character"
+   },
+   {
+    "lengthMs": 627657,
+    "startOffsetMs": 70432396,
+    "startOffsetSec": 70432,
+    "title": "The Vault of Souls"
+   },
+   {
+    "lengthMs": 496164,
+    "startOffsetMs": 71060053,
+    "startOffsetSec": 71060,
+    "title": "Lacuna, Part the First"
+   },
+   {
+    "lengthMs": 2085336,
+    "startOffsetMs": 71556217,
+    "startOffsetSec": 71556,
+    "title": "Lacuna, Part the Second"
+   },
+   {
+    "lengthMs": 138483,
+    "startOffsetMs": 73641553,
+    "startOffsetSec": 73641,
+    "title": "Return"
+   },
+   {
+    "lengthMs": 1217468,
+    "startOffsetMs": 73780036,
+    "startOffsetSec": 73780,
+    "title": "The City of Sorrows"
+   },
+   {
+    "lengthMs": 1933967,
+    "startOffsetMs": 74997504,
+    "startOffsetSec": 74997,
+    "title": "War Council"
+   },
+   {
+    "lengthMs": 891878,
+    "startOffsetMs": 76931471,
+    "startOffsetSec": 76931,
+    "title": "A Matter of Duty"
+   },
+   {
+    "lengthMs": 1126864,
+    "startOffsetMs": 77823349,
+    "startOffsetSec": 77823,
+    "title": "Fire in the Night"
+   },
+   {
+    "lengthMs": 1660528,
+    "startOffsetMs": 78950213,
+    "startOffsetSec": 78950,
+    "title": "Over the Wall and into the Maw"
+   },
+   {
+    "lengthMs": 990018,
+    "startOffsetMs": 80610741,
+    "startOffsetSec": 80610,
+    "title": "The Storm Breaks"
+   },
+   {
+    "lengthMs": 1528116,
+    "startOffsetMs": 81600759,
+    "startOffsetSec": 81600,
+    "title": "That Which Does Not Kill.."
+   },
+   {
+    "lengthMs": 1370055,
+    "startOffsetMs": 83128875,
+    "startOffsetSec": 83128,
+    "title": "The Heart of the Fray"
+   },
+   {
+    "lengthMs": 2678994,
+    "startOffsetMs": 84498930,
+    "startOffsetSec": 84498,
+    "title": "The Name of All Names"
+   },
+   {
+    "lengthMs": 3605432,
+    "startOffsetMs": 87177924,
+    "startOffsetSec": 87177,
+    "title": "Muscle Against Metal"
+   },
+   {
+    "lengthMs": 2909088,
+    "startOffsetMs": 90783356,
+    "startOffsetSec": 90783,
+    "title": "The Gift of Knowledge"
+   },
+   {
+    "lengthMs": 594245,
+    "startOffsetMs": 93692444,
+    "startOffsetSec": 93692,
+    "title": "Death Throes"
+   },
+   {
+    "lengthMs": 2071800,
+    "startOffsetMs": 94286689,
+    "startOffsetSec": 94286,
+    "title": "A Sea of Nettles"
+   },
+   {
+    "lengthMs": 2359031,
+    "startOffsetMs": 96358489,
+    "startOffsetSec": 96358,
+    "title": "Heir to the Empire"
+   },
+   {
+    "lengthMs": 1269388,
+    "startOffsetMs": 98717520,
+    "startOffsetSec": 98717,
+    "title": "A Fitting Epitaph"
+   },
+   {
+    "lengthMs": 2384782,
+    "startOffsetMs": 99986908,
+    "startOffsetSec": 99986,
+    "title": "Pieces on a Board"
+   },
+   {
+    "lengthMs": 2329216,
+    "startOffsetMs": 102371690,
+    "startOffsetSec": 102371,
+    "title": "Fírnen"
+   },
+   {
+    "lengthMs": 1224179,
+    "startOffsetMs": 104700906,
+    "startOffsetSec": 104700,
+    "title": "A Man of Conscience"
+   },
+   {
+    "lengthMs": 1848145,
+    "startOffsetMs": 105925085,
+    "startOffsetSec": 105925,
+    "title": "Blood Price"
+   },
+   {
+    "lengthMs": 1912534,
+    "startOffsetMs": 107773230,
+    "startOffsetSec": 107773,
+    "title": "Promises, New and Old"
+   },
+   {
+    "lengthMs": 1166176,
+    "startOffsetMs": 109685764,
+    "startOffsetSec": 109685,
+    "title": "Leave-Taking"
+   },
+   {
+    "lengthMs": 1767043,
+    "startOffsetMs": 110851940,
+    "startOffsetSec": 110851,
+    "title": "Interview with the Author"
+   },
+   {
+    "lengthMs": 39723,
+    "startOffsetMs": 112618983,
+    "startOffsetSec": 112618,
+    "title": "End Credits"
+   }
+  ],
+  "isAccurate": true,
+  "region": "us",
+  "runtimeLengthMs": 112658706,
+  "runtimeLengthSec": 112658,
+  "_region": "us"
+ }
+}

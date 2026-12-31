@@ -725,16 +725,18 @@ namespace MediaBrowser.Controller.Entities
         {
             get
             {
-                var officialRating = OfficialRating;
-                if (!string.IsNullOrEmpty(officialRating))
-                {
-                    return officialRating;
-                }
+                var visited = new HashSet<Guid>();
+                var current = this;
 
-                var parent = DisplayParent;
-                if (parent is not null)
+                while (current is not null && visited.Add(current.Id))
                 {
-                    return parent.OfficialRatingForComparison;
+                    var officialRating = current.OfficialRating;
+                    if (!string.IsNullOrEmpty(officialRating))
+                    {
+                        return officialRating;
+                    }
+
+                    current = current.DisplayParent;
                 }
 
                 return null;

@@ -518,6 +518,13 @@ public static class BaseItemMapper
             {
                 logger.LogError(ex, "Error deserializing item with JSON: {Data}", baseItemEntity.Data);
             }
+            catch (NotSupportedException ex)
+            {
+                // A property the serializer can write but not read back (an abstract type in a
+                // list, say). The columns hold everything that matters; the JSON is only extra.
+                // Falling back keeps a server whose root folder was saved that way starting.
+                logger.LogError(ex, "Item {ItemId} of type {ItemType} has JSON that cannot be read back; using its columns only", baseItemEntity.Id, baseItemEntity.Type);
+            }
         }
 
         if (dto is null)

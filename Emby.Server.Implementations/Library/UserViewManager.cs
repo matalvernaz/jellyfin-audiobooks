@@ -345,6 +345,7 @@ namespace Emby.Server.Implementations.Library
                             tmpMediaTypes.Add(MediaType.Audio);
                             break;
                         case CollectionType.music:
+                        case CollectionType.podcasts:
                             tmpMediaTypes.Add(MediaType.Audio);
                             break;
                         case CollectionType.photos:

@@ -51,6 +51,18 @@ namespace MediaBrowser.Model.MediaInfo
 
         public string ShowName { get; set; }
 
+        /// <summary>
+        /// Gets or sets the series an audiobook belongs to, as tagged in the container.
+        /// </summary>
+        /// <value>The series name.</value>
+        public string SeriesName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the audiobook's position within its series, as tagged in the container.
+        /// </summary>
+        /// <value>The series part.</value>
+        public string SeriesPart { get; set; }
+
         public string ForcedSortName { get; set; }
 
         public int? IndexNumber { get; set; }

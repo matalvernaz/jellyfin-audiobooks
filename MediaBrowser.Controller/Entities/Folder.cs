@@ -1402,6 +1402,11 @@ namespace MediaBrowser.Controller.Entities
                 return false;
             }
 
+            if (request.HasAudioDescription.HasValue)
+            {
+                return false;
+            }
+
             if (request.HasThemeSong.HasValue)
             {
                 return false;

@@ -7,8 +7,10 @@ using System.Threading.Tasks;
 using Jellyfin.Data.Enums;
 using Jellyfin.Database.Implementations;
 using Jellyfin.Database.Implementations.Entities;
+using Jellyfin.Database.Implementations.MatchCriteria;
 using Jellyfin.Extensions;
 using MediaBrowser.Controller.Entities;
+using MediaBrowser.Model.Dto;
 using MediaBrowser.Model.Querying;
 using Microsoft.EntityFrameworkCore;
 using BaseItemDto = MediaBrowser.Controller.Entities.BaseItem;
@@ -17,6 +19,46 @@ namespace Jellyfin.Server.Implementations.Item;
 
 public sealed partial class BaseItemRepository
 {
+    /// <inheritdoc />
+    public IReadOnlyList<DescribedFolderCount> GetAudioDescriptionCoverage(IReadOnlyList<Guid> folderIds)
+    {
+        ArgumentNullException.ThrowIfNull(folderIds);
+        if (folderIds.Count == 0)
+        {
+            return [];
+        }
+
+        using var context = _dbProvider.CreateDbContext();
+        var describedIds = DescendantQueryHelper.MatchingMediaOwnerIds(context, new HasAudioDescription());
+        var leaves = context.BaseItems.AsNoTracking().Where(DescendantQueryHelper.IsCountableLeaf);
+
+        // Two passes rather than one grouped conditional count. Both are a single statement and
+        // neither asks EF to aggregate over a sub-select, which is the shape that silently falls
+        // back to evaluating in memory.
+        var totals = context.AncestorIds
+            .Where(a => folderIds.Contains(a.ParentItemId))
+            .Join(leaves, a => a.ItemId, b => b.Id, (a, b) => a.ParentItemId)
+            .GroupBy(id => id)
+            .Select(g => new { FolderId = g.Key, Count = g.Count() })
+            .ToDictionary(x => x.FolderId, x => x.Count);
+
+        var described = context.AncestorIds
+            .Where(a => folderIds.Contains(a.ParentItemId))
+            .Join(leaves.Where(b => describedIds.Contains(b.Id)), a => a.ItemId, b => b.Id, (a, b) => a.ParentItemId)
+            .GroupBy(id => id)
+            .Select(g => new { FolderId = g.Key, Count = g.Count() })
+            .ToDictionary(x => x.FolderId, x => x.Count);
+
+        return totals
+            .Select(pair => new DescribedFolderCount
+            {
+                Id = pair.Key,
+                TotalCount = pair.Value,
+                DescribedCount = described.GetValueOrDefault(pair.Key)
+            })
+            .ToArray();
+    }
+
     /// <inheritdoc />
     public IReadOnlyList<Guid> GetItemIdsList(InternalItemsQuery filter)
     {
@@ -580,6 +622,37 @@ public sealed partial class BaseItemRepository
         }
 
         return DeserializeBaseItem(item);
+    }
+
+    /// <inheritdoc />
+    public IReadOnlyList<BaseItemDto> RetrieveItems(IReadOnlyList<Guid> ids)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+
+        using var context = _dbProvider.CreateDbContext();
+
+        // The navigations RetrieveItem loads, so an item read here is the one it would have returned.
+        // Split, where RetrieveItem joins: joined, each of an item's rows in one of these collections
+        // is repeated for every row it has in the others, and that is paid for every item asked for.
+        return context.BaseItems
+            .AsNoTracking()
+            .WhereOneOrMany(ids, e => e.Id)
+            .Include(e => e.TrailerTypes)
+            .Include(e => e.Provider)
+            .Include(e => e.LockedFields)
+            .Include(e => e.UserData)
+            .Include(e => e.Images)
+            .Include(e => e.LinkedChildEntities)
+            .AsSplitQuery()
+            .AsEnumerable()
+            .Select(entity => DeserializeBaseItem(entity))
+            .Where(item => item is not null)
+            .ToArray()!;
     }
 
     /// <inheritdoc />

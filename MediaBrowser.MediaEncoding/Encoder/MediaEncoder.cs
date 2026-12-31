@@ -1148,7 +1148,10 @@ namespace MediaBrowser.MediaEncoding.Encoder
 
         public string GetTimeParameter(TimeSpan time)
         {
-            return time.ToString(@"hh\:mm\:ss\.fff", CultureInfo.InvariantCulture);
+            // Whole hours rather than the "hh" custom format, which is only the hours
+            // component (0-23): 41:39:30 would otherwise be written as 17:39:30 and every
+            // seek past the first day would land a day early. FFmpeg reads any number of hours.
+            return string.Format(CultureInfo.InvariantCulture, "{0:00}:{1:mm\\:ss\\.fff}", (long)time.TotalHours, time);
         }
 
         private void StartProcess(ProcessWrapper process)

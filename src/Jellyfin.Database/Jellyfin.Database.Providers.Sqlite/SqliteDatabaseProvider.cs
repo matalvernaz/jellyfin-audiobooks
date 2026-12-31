@@ -308,7 +308,35 @@ public sealed class SqliteDatabaseProvider : IJellyfinDatabaseProvider
             backupFile = Path.Combine(backupFolder, $"{key}_jellyfin.db");
         }
 
-        File.Copy(path, backupFile);
+        // Copy through SQLite, never with File.Copy. POSIX record locks belong to the process, not to a file
+        // descriptor, so opening and closing the live database with ordinary file I/O releases the locks that every
+        // open connection holds on it. The next process to open and close the database then takes itself for its
+        // only user, checkpoints and deletes the write-ahead log and shared-memory files under the running server,
+        // and from then on every query fails with a disk I/O error.
+        var sourceConnectionString = new SqliteConnectionStringBuilder
+        {
+            DataSource = path,
+            Mode = SqliteOpenMode.ReadOnly,
+            Pooling = false
+        }.ToString();
+        var destinationConnectionString = new SqliteConnectionStringBuilder
+        {
+            DataSource = backupFile,
+            Pooling = false
+        }.ToString();
+
+        var source = new SqliteConnection(sourceConnectionString);
+        await using (source.ConfigureAwait(false))
+        {
+            var destination = new SqliteConnection(destinationConnectionString);
+            await using (destination.ConfigureAwait(false))
+            {
+                await source.OpenAsync(cancellationToken).ConfigureAwait(false);
+                await destination.OpenAsync(cancellationToken).ConfigureAwait(false);
+                source.BackupDatabase(destination);
+            }
+        }
+
         return key;
     }
 

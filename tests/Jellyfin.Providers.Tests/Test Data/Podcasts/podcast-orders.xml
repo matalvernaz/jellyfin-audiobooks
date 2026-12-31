@@ -1,0 +1,601 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PodcastFetchConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <FollowIdentifiedPodcasts>true</FollowIdentifiedPodcasts>
+  <DownloadsAtOnce>2</DownloadsAtOnce>
+  <MostPerPass>100</MostPerPass>
+  <Subscriptions>
+    <PodcastSubscription>
+      <FeedUrl>https://example.invalid/feed-1</FeedUrl>
+      <ItemId>00000000-0000-0000-0000-000000000001</ItemId>
+      <Subscribed>true</Subscribed>
+      <Backfill />
+      <SubscribedAt>2026-09-30T12:00:00Z</SubscribedAt>
+      <LastFetchAt>2026-10-08T12:00:00Z</LastFetchAt>
+      <Keep>0</Keep>
+      <Fetched />
+      <Missed />
+      <Routes />
+      <Feeds />
+      <Wanted />
+      <Organized>false</Organized>
+    </PodcastSubscription>
+    <PodcastSubscription>
+      <FeedUrl>https://example.invalid/feed-2</FeedUrl>
+      <ItemId>00000000-0000-0000-0000-000000000002</ItemId>
+      <Subscribed>true</Subscribed>
+      <Backfill />
+      <SubscribedAt>2026-09-30T12:00:00Z</SubscribedAt>
+      <LastFetchAt>2026-10-08T12:00:00Z</LastFetchAt>
+      <Keep>0</Keep>
+      <Fetched />
+      <Missed />
+      <Routes />
+      <Feeds />
+      <Wanted />
+      <Organized>false</Organized>
+    </PodcastSubscription>
+    <PodcastSubscription>
+      <FeedUrl>https://example.invalid/feed-3</FeedUrl>
+      <ItemId>00000000-0000-0000-0000-000000000003</ItemId>
+      <Subscribed>true</Subscribed>
+      <Backfill />
+      <SubscribedAt>2026-09-30T12:00:00Z</SubscribedAt>
+      <LastFetchAt>2026-10-08T12:00:00Z</LastFetchAt>
+      <Keep>0</Keep>
+      <Fetched />
+      <Missed />
+      <Routes />
+      <Feeds />
+      <Wanted />
+      <Organized>false</Organized>
+    </PodcastSubscription>
+    <PodcastSubscription>
+      <FeedUrl>https://example.invalid/feed-4</FeedUrl>
+      <ItemId>00000000-0000-0000-0000-000000000004</ItemId>
+      <Subscribed>true</Subscribed>
+      <Backfill />
+      <SubscribedAt>2026-09-30T12:00:00Z</SubscribedAt>
+      <LastFetchAt>2026-10-08T12:00:00Z</LastFetchAt>
+      <Keep>0</Keep>
+      <Fetched />
+      <Missed />
+      <Routes />
+      <Feeds />
+      <Wanted />
+      <Organized>false</Organized>
+    </PodcastSubscription>
+    <PodcastSubscription>
+      <ItemId>00000000-0000-0000-0000-000000000005</ItemId>
+      <Subscribed>false</Subscribed>
+      <Backfill />
+      <SubscribedAt xsi:nil="true" />
+      <LastFetchAt xsi:nil="true" />
+      <Keep>0</Keep>
+      <Fetched />
+      <Missed />
+      <Routes />
+      <Feeds />
+      <Wanted />
+      <Organized>false</Organized>
+    </PodcastSubscription>
+    <PodcastSubscription>
+      <FeedUrl>https://example.invalid/feed-5</FeedUrl>
+      <ItemId>00000000-0000-0000-0000-000000000006</ItemId>
+      <Subscribed>true</Subscribed>
+      <Backfill />
+      <SubscribedAt>2026-10-06T12:00:00Z</SubscribedAt>
+      <LastFetchAt>2026-10-08T12:00:00Z</LastFetchAt>
+      <Keep>0</Keep>
+      <Fetched>
+        <string>entry-1</string>
+        <string>entry-2</string>
+        <string>entry-3</string>
+        <string>entry-4</string>
+        <string>entry-5</string>
+        <string>entry-6</string>
+        <string>entry-7</string>
+        <string>entry-8</string>
+        <string>entry-9</string>
+        <string>entry-10</string>
+        <string>entry-11</string>
+        <string>entry-12</string>
+        <string>entry-13</string>
+        <string>entry-14</string>
+        <string>entry-15</string>
+        <string>entry-16</string>
+        <string>entry-17</string>
+        <string>entry-18</string>
+        <string>entry-19</string>
+        <string>entry-20</string>
+        <string>entry-21</string>
+        <string>entry-22</string>
+        <string>entry-23</string>
+        <string>entry-24</string>
+        <string>entry-25</string>
+        <string>entry-26</string>
+        <string>entry-27</string>
+        <string>entry-28</string>
+        <string>entry-29</string>
+        <string>entry-30</string>
+        <string>entry-31</string>
+        <string>entry-32</string>
+        <string>entry-33</string>
+        <string>entry-34</string>
+        <string>entry-35</string>
+        <string>entry-36</string>
+        <string>entry-37</string>
+        <string>entry-38</string>
+        <string>entry-39</string>
+        <string>entry-40</string>
+        <string>entry-41</string>
+        <string>entry-42</string>
+        <string>entry-43</string>
+        <string>entry-44</string>
+        <string>entry-45</string>
+        <string>entry-46</string>
+        <string>entry-47</string>
+        <string>entry-48</string>
+        <string>entry-49</string>
+        <string>entry-50</string>
+        <string>entry-51</string>
+        <string>entry-52</string>
+        <string>entry-53</string>
+        <string>entry-54</string>
+        <string>entry-55</string>
+        <string>entry-56</string>
+        <string>entry-57</string>
+        <string>entry-58</string>
+        <string>entry-59</string>
+        <string>entry-60</string>
+        <string>entry-61</string>
+      </Fetched>
+      <Missed />
+      <Routes>
+        <PodcastRoute>
+          <Type>trailer</Type>
+          <Skip>true</Skip>
+          <KeepFeedTitle>false</KeepFeedTitle>
+        </PodcastRoute>
+        <PodcastRoute>
+          <Title>\bannounc</Title>
+          <Skip>true</Skip>
+          <KeepFeedTitle>false</KeepFeedTitle>
+        </PodcastRoute>
+        <PodcastRoute>
+          <Title>^The Magnus Protocol\b</Title>
+          <Skip>false</Skip>
+          <Folder>The Magnus Protocol</Folder>
+          <KeepFeedTitle>false</KeepFeedTitle>
+        </PodcastRoute>
+        <PodcastRoute>
+          <Title>^</Title>
+          <Skip>true</Skip>
+          <KeepFeedTitle>false</KeepFeedTitle>
+        </PodcastRoute>
+      </Routes>
+      <Feeds />
+      <Wanted />
+      <Organized>false</Organized>
+    </PodcastSubscription>
+    <PodcastSubscription>
+      <FeedUrl>https://example.invalid/feed-6</FeedUrl>
+      <ItemId>00000000-0000-0000-0000-000000000007</ItemId>
+      <Subscribed>true</Subscribed>
+      <Backfill />
+      <SubscribedAt>2026-09-30T12:00:00Z</SubscribedAt>
+      <LastFetchAt>2026-10-08T12:00:00Z</LastFetchAt>
+      <Keep>0</Keep>
+      <Fetched />
+      <Missed />
+      <Routes>
+        <PodcastRoute>
+          <Title>^Welcome to the Horizon Part (\d+)\s*:\s*(.+?)[\s.!?]*$</Title>
+          <Skip>false</Skip>
+          <Folder>Welcome to the Horizon</Folder>
+          <Name>S1E{1} - {2}</Name>
+          <KeepFeedTitle>true</KeepFeedTitle>
+        </PodcastRoute>
+        <PodcastRoute>
+          <Title>^Welcome to the Horizon (\d+)\.(\d+)\s*:\s*(.+?)[\s.!?]*$</Title>
+          <Skip>false</Skip>
+          <Folder>Welcome to the Horizon</Folder>
+          <Name>S{1}E{2} - {3}</Name>
+          <KeepFeedTitle>true</KeepFeedTitle>
+        </PodcastRoute>
+        <PodcastRoute>
+          <Title>^Young Leif Part (\d)\s*:\s*(.+?)[\s.!?]*$</Title>
+          <Skip>false</Skip>
+          <Folder>Young Leif</Folder>
+          <Name>0{1} - {2}</Name>
+          <KeepFeedTitle>true</KeepFeedTitle>
+        </PodcastRoute>
+        <PodcastRoute>
+          <Title>^Young Leif Part (\d\d+)\s*:\s*(.+?)[\s.!?]*$</Title>
+          <Skip>false</Skip>
+          <Folder>Young Leif</Folder>
+          <Name>{1} - {2}</Name>
+          <KeepFeedTitle>true</KeepFeedTitle>
+        </PodcastRoute>
+        <PodcastRoute>
+          <Title>Shift Notes Chapter (\d+)\s*:\s*(.+?)[\s.!?]*$</Title>
+          <Skip>false</Skip>
+          <Folder>Shift Notes</Folder>
+          <Name>Shift Notes Chapter {1} - {2}</Name>
+          <KeepFeedTitle>true</KeepFeedTitle>
+        </PodcastRoute>
+      </Routes>
+      <Feeds />
+      <Wanted />
+      <Organized>false</Organized>
+    </PodcastSubscription>
+    <PodcastSubscription>
+      <FeedUrl>https://example.invalid/feed-7</FeedUrl>
+      <ItemId>00000000-0000-0000-0000-000000000008</ItemId>
+      <Subscribed>true</Subscribed>
+      <Backfill />
+      <SubscribedAt>2026-09-30T12:00:00Z</SubscribedAt>
+      <LastFetchAt>2026-10-08T12:00:00Z</LastFetchAt>
+      <Keep>0</Keep>
+      <Fetched>
+        <string>entry-62</string>
+        <string>entry-63</string>
+        <string>entry-64</string>
+        <string>entry-65</string>
+        <string>entry-66</string>
+        <string>entry-67</string>
+        <string>entry-68</string>
+        <string>entry-69</string>
+        <string>entry-70</string>
+        <string>entry-71</string>
+        <string>entry-72</string>
+        <string>entry-73</string>
+        <string>entry-74</string>
+        <string>entry-75</string>
+        <string>entry-76</string>
+        <string>entry-77</string>
+        <string>entry-78</string>
+      </Fetched>
+      <Missed />
+      <Routes>
+        <PodcastRoute>
+          <Type>trailer</Type>
+          <Skip>true</Skip>
+          <KeepFeedTitle>false</KeepFeedTitle>
+        </PodcastRoute>
+        <PodcastRoute>
+          <Title>\bannounc</Title>
+          <Skip>true</Skip>
+          <KeepFeedTitle>false</KeepFeedTitle>
+        </PodcastRoute>
+        <PodcastRoute>
+          <Title>^(?:Mission to Zyxx - )?L(\d+):\s*(.+?)(?:\s*\((?:post-)?MaxFunDrive \d{4}\))?(?:\s*\(December to Be Member \d{4} re-release\))?$</Title>
+          <Feed>Donor</Feed>
+          <Skip>false</Skip>
+          <Folder>Live Shows</Folder>
+          <Name>L{1} - {2}</Name>
+          <KeepFeedTitle>false</KeepFeedTitle>
+        </PodcastRoute>
+        <PodcastRoute>
+          <Title>^(?:Mission to Zyxx - )?(.*\bmailbag\b.*?)(?:\s*\((?:post-)?MaxFunDrive \d{4}\))?(?:\s*\(December to Be Member \d{4} re-release\))?$</Title>
+          <Feed>Donor</Feed>
+          <Skip>false</Skip>
+          <Folder>Mailbag Episodes</Folder>
+          <Name>Mailbag {number} - {1}</Name>
+          <KeepFeedTitle>false</KeepFeedTitle>
+        </PodcastRoute>
+        <PodcastRoute>
+          <Title>^(?:Mission to Zyxx - )?(.+?)(?:\s*\((?:post-)?MaxFunDrive \d{4}\))?(?:\s*\(December to Be Member \d{4} re-release\))?$</Title>
+          <Feed>Donor</Feed>
+          <Skip>false</Skip>
+          <Folder>Bonus Content</Folder>
+          <Name>{number} - Donor Bonus - {1}</Name>
+          <KeepFeedTitle>false</KeepFeedTitle>
+        </PodcastRoute>
+        <PodcastRoute>
+          <Title>^D(\d+):\s*(.+)$</Title>
+          <Skip>false</Skip>
+          <Folder>The Young Old Derf Chronicals</Folder>
+          <Name>D{1} {2}</Name>
+          <KeepFeedTitle>true</KeepFeedTitle>
+        </PodcastRoute>
+        <PodcastRoute>
+          <Title>^L(\d+):\s*(.+)$</Title>
+          <Skip>false</Skip>
+          <Folder>Live Shows</Folder>
+          <Name>L{1} - {2}</Name>
+          <KeepFeedTitle>false</KeepFeedTitle>
+        </PodcastRoute>
+        <PodcastRoute>
+          <Title>mailbag</Title>
+          <Skip>false</Skip>
+          <Folder>Mailbag Episodes</Folder>
+          <Name>Mailbag {number} - {title}</Name>
+          <KeepFeedTitle>false</KeepFeedTitle>
+        </PodcastRoute>
+        <PodcastRoute>
+          <Description>legum|adventurer|\bdnd\b|d&amp;d|dungeons|actual play|campaign</Description>
+          <Type>bonus</Type>
+          <Skip>false</Skip>
+          <Folder>Bonus Content</Folder>
+          <Name>{number} - D&amp;D Actual Play - {title}</Name>
+          <KeepFeedTitle>false</KeepFeedTitle>
+        </PodcastRoute>
+        <PodcastRoute>
+          <Description>maxfundrive|max fun drive</Description>
+          <Skip>false</Skip>
+          <Folder>Bonus Content</Folder>
+          <Name>{number} - MaxFunDrive - {title}</Name>
+          <KeepFeedTitle>false</KeepFeedTitle>
+        </PodcastRoute>
+        <PodcastRoute>
+          <Type>bonus|trailer</Type>
+          <Skip>false</Skip>
+          <Folder>Bonus Content</Folder>
+          <Name>{number} - {title}</Name>
+          <KeepFeedTitle>false</KeepFeedTitle>
+        </PodcastRoute>
+        <PodcastRoute>
+          <Type>full</Type>
+          <Skip>false</Skip>
+          <Folder>Mission to Zyxx</Folder>
+          <KeepFeedTitle>false</KeepFeedTitle>
+        </PodcastRoute>
+      </Routes>
+      <Feeds>
+        <PodcastFeedSource>
+          <Url>https://example.invalid/feed-7</Url>
+          <Label>Public</Label>
+          <AddedAt xsi:nil="true" />
+        </PodcastFeedSource>
+        <PodcastFeedSource>
+          <Url>https://example.invalid/feed-8</Url>
+          <Label>Donor</Label>
+          <AddedAt>2026-10-06T12:00:00Z</AddedAt>
+        </PodcastFeedSource>
+      </Feeds>
+      <Wanted />
+      <Organized>false</Organized>
+    </PodcastSubscription>
+    <PodcastSubscription>
+      <FeedUrl>https://example.invalid/feed-9</FeedUrl>
+      <ItemId>00000000-0000-0000-0000-000000000009</ItemId>
+      <Subscribed>true</Subscribed>
+      <Backfill />
+      <SubscribedAt>2026-09-30T12:00:00Z</SubscribedAt>
+      <LastFetchAt>2026-10-08T12:00:00Z</LastFetchAt>
+      <Keep>0</Keep>
+      <Fetched />
+      <Missed />
+      <Routes />
+      <Feeds />
+      <Wanted />
+      <Organized>false</Organized>
+    </PodcastSubscription>
+    <PodcastSubscription>
+      <FeedUrl>https://example.invalid/feed-10</FeedUrl>
+      <ItemId>00000000-0000-0000-0000-000000000010</ItemId>
+      <Subscribed>true</Subscribed>
+      <Backfill />
+      <SubscribedAt>2026-09-30T12:00:00Z</SubscribedAt>
+      <LastFetchAt>2026-10-08T12:00:00Z</LastFetchAt>
+      <Keep>0</Keep>
+      <Fetched>
+        <string>entry-79</string>
+      </Fetched>
+      <Missed />
+      <Routes />
+      <Feeds />
+      <Wanted />
+      <Organized>false</Organized>
+    </PodcastSubscription>
+    <PodcastSubscription>
+      <FeedUrl>https://example.invalid/feed-11</FeedUrl>
+      <ItemId>00000000-0000-0000-0000-000000000011</ItemId>
+      <Subscribed>true</Subscribed>
+      <Backfill />
+      <SubscribedAt>2026-09-30T12:00:00Z</SubscribedAt>
+      <LastFetchAt>2026-10-08T12:00:00Z</LastFetchAt>
+      <Keep>0</Keep>
+      <Fetched>
+        <string>entry-80</string>
+        <string>entry-81</string>
+        <string>entry-82</string>
+      </Fetched>
+      <Missed />
+      <Routes>
+        <PodcastRoute>
+          <Type>trailer</Type>
+          <Skip>true</Skip>
+          <KeepFeedTitle>false</KeepFeedTitle>
+        </PodcastRoute>
+        <PodcastRoute>
+          <Title>\bannounc</Title>
+          <Skip>true</Skip>
+          <KeepFeedTitle>false</KeepFeedTitle>
+        </PodcastRoute>
+        <PodcastRoute>
+          <Title>^(presenting\b|feed ?drop\b)</Title>
+          <Skip>true</Skip>
+          <KeepFeedTitle>false</KeepFeedTitle>
+        </PodcastRoute>
+        <PodcastRoute>
+          <Title>^(an? )?((important|quick|final|short|brief|little) )?updates?\b</Title>
+          <Skip>true</Skip>
+          <KeepFeedTitle>false</KeepFeedTitle>
+        </PodcastRoute>
+        <PodcastRoute>
+          <Title>^Situationally Comedic Persons\b</Title>
+          <Skip>false</Skip>
+          <Folder>Situationally Comedic Persons</Folder>
+          <KeepFeedTitle>false</KeepFeedTitle>
+        </PodcastRoute>
+        <PodcastRoute>
+          <Title>^(hiatus interview|creator chat|interview)\b|\binterview$</Title>
+          <Skip>false</Skip>
+          <Folder>Cast and Crew Interviews</Folder>
+          <KeepFeedTitle>false</KeepFeedTitle>
+        </PodcastRoute>
+        <PodcastRoute>
+          <Skip>false</Skip>
+          <Folder>Season 10</Folder>
+          <KeepFeedTitle>false</KeepFeedTitle>
+        </PodcastRoute>
+      </Routes>
+      <Feeds />
+      <Wanted />
+      <Organized>false</Organized>
+    </PodcastSubscription>
+    <PodcastSubscription>
+      <FeedUrl>https://example.invalid/feed-12</FeedUrl>
+      <ItemId>00000000-0000-0000-0000-000000000012</ItemId>
+      <Subscribed>true</Subscribed>
+      <Backfill />
+      <SubscribedAt>2026-09-30T12:00:00Z</SubscribedAt>
+      <LastFetchAt>2026-10-08T12:00:00Z</LastFetchAt>
+      <Keep>0</Keep>
+      <Fetched>
+        <string>entry-83</string>
+        <string>entry-84</string>
+      </Fetched>
+      <Missed />
+      <Routes />
+      <Feeds />
+      <Wanted />
+      <Organized>false</Organized>
+    </PodcastSubscription>
+    <PodcastSubscription>
+      <FeedUrl>https://example.invalid/feed-13</FeedUrl>
+      <ItemId>00000000-0000-0000-0000-000000000013</ItemId>
+      <Subscribed>true</Subscribed>
+      <Backfill />
+      <SubscribedAt>2026-09-30T12:00:00Z</SubscribedAt>
+      <LastFetchAt>2026-10-08T12:00:00Z</LastFetchAt>
+      <Keep>0</Keep>
+      <Fetched />
+      <Missed />
+      <Routes />
+      <Feeds />
+      <Wanted />
+      <Organized>false</Organized>
+    </PodcastSubscription>
+    <PodcastSubscription>
+      <FeedUrl>https://example.invalid/feed-14</FeedUrl>
+      <ItemId>00000000-0000-0000-0000-000000000014</ItemId>
+      <Subscribed>true</Subscribed>
+      <Backfill />
+      <SubscribedAt>2026-09-30T12:00:00Z</SubscribedAt>
+      <LastFetchAt>2026-10-08T12:00:00Z</LastFetchAt>
+      <Keep>0</Keep>
+      <Fetched>
+        <string>entry-85</string>
+        <string>entry-86</string>
+      </Fetched>
+      <Missed />
+      <Routes />
+      <Feeds />
+      <Wanted />
+      <Organized>false</Organized>
+    </PodcastSubscription>
+    <PodcastSubscription>
+      <FeedUrl>https://example.invalid/feed-15</FeedUrl>
+      <ItemId>00000000-0000-0000-0000-000000000015</ItemId>
+      <Subscribed>true</Subscribed>
+      <Backfill />
+      <SubscribedAt>2026-10-07T12:00:00Z</SubscribedAt>
+      <LastFetchAt>2026-10-08T12:00:00Z</LastFetchAt>
+      <Keep>0</Keep>
+      <Fetched>
+        <string>https://example.invalid/feed-16</string>
+        <string>https://example.invalid/feed-17</string>
+        <string>https://example.invalid/feed-18</string>
+        <string>https://example.invalid/feed-19</string>
+        <string>https://example.invalid/feed-20</string>
+        <string>https://example.invalid/feed-21</string>
+        <string>https://example.invalid/feed-22</string>
+        <string>https://example.invalid/feed-23</string>
+        <string>https://example.invalid/feed-24</string>
+        <string>https://example.invalid/feed-25</string>
+        <string>https://example.invalid/feed-26</string>
+        <string>https://example.invalid/feed-27</string>
+        <string>https://example.invalid/feed-28</string>
+        <string>https://example.invalid/feed-29</string>
+        <string>https://example.invalid/feed-30</string>
+        <string>https://example.invalid/feed-31</string>
+        <string>https://example.invalid/feed-32</string>
+        <string>https://example.invalid/feed-33</string>
+        <string>https://example.invalid/feed-34</string>
+        <string>https://example.invalid/feed-35</string>
+        <string>https://example.invalid/feed-36</string>
+        <string>https://example.invalid/feed-37</string>
+        <string>https://example.invalid/feed-38</string>
+        <string>https://example.invalid/feed-39</string>
+        <string>https://example.invalid/feed-40</string>
+        <string>https://example.invalid/feed-41</string>
+        <string>https://example.invalid/feed-42</string>
+        <string>https://example.invalid/feed-43</string>
+        <string>https://example.invalid/feed-44</string>
+        <string>https://example.invalid/feed-45</string>
+        <string>https://example.invalid/feed-46</string>
+        <string>https://example.invalid/feed-47</string>
+        <string>https://example.invalid/feed-48</string>
+        <string>https://example.invalid/feed-49</string>
+        <string>https://example.invalid/feed-50</string>
+        <string>https://example.invalid/feed-51</string>
+        <string>https://example.invalid/feed-52</string>
+        <string>https://example.invalid/feed-53</string>
+        <string>https://example.invalid/feed-54</string>
+        <string>https://example.invalid/feed-55</string>
+        <string>https://example.invalid/feed-56</string>
+        <string>https://example.invalid/feed-57</string>
+        <string>https://example.invalid/feed-58</string>
+        <string>https://example.invalid/feed-59</string>
+        <string>https://example.invalid/feed-60</string>
+        <string>https://example.invalid/feed-61</string>
+        <string>https://example.invalid/feed-62</string>
+        <string>https://example.invalid/feed-63</string>
+        <string>https://example.invalid/feed-64</string>
+        <string>https://example.invalid/feed-65</string>
+        <string>https://example.invalid/feed-66</string>
+        <string>https://example.invalid/feed-67</string>
+        <string>https://example.invalid/feed-68</string>
+        <string>https://example.invalid/feed-69</string>
+        <string>https://example.invalid/feed-70</string>
+        <string>https://example.invalid/feed-71</string>
+        <string>https://example.invalid/feed-72</string>
+        <string>https://example.invalid/feed-73</string>
+        <string>https://example.invalid/feed-74</string>
+        <string>https://example.invalid/feed-75</string>
+        <string>https://example.invalid/feed-76</string>
+        <string>https://example.invalid/feed-77</string>
+        <string>https://example.invalid/feed-78</string>
+        <string>https://example.invalid/feed-79</string>
+        <string>https://example.invalid/feed-80</string>
+        <string>https://example.invalid/feed-81</string>
+        <string>https://example.invalid/feed-82</string>
+        <string>https://example.invalid/feed-83</string>
+      </Fetched>
+      <Missed />
+      <Routes>
+        <PodcastRoute>
+          <Type>trailer</Type>
+          <Skip>true</Skip>
+          <KeepFeedTitle>false</KeepFeedTitle>
+        </PodcastRoute>
+        <PodcastRoute>
+          <Title>\bannounc</Title>
+          <Skip>true</Skip>
+          <KeepFeedTitle>false</KeepFeedTitle>
+        </PodcastRoute>
+        <PodcastRoute>
+          <Skip>false</Skip>
+          <Folder>.</Folder>
+          <Name>{title}</Name>
+          <KeepFeedTitle>true</KeepFeedTitle>
+        </PodcastRoute>
+      </Routes>
+      <Feeds />
+      <Wanted />
+      <Organized>true</Organized>
+    </PodcastSubscription>
+  </Subscriptions>
+</PodcastFetchConfiguration>

@@ -1,0 +1,227 @@
+{
+ "book": "The BFG",
+ "asin": "B0CS4T5Z4M",
+ "measuredAt": "2026-10-08 live DB (research copy)",
+ "runTimeTicks": 158993066670,
+ "firstFile": "/media/books/Roald Dahl/The BFG/The BFG-01.m4b",
+ "chapterStartsTicks": [
+  0,
+  2498931520,
+  5054984130,
+  7155461230,
+  10862294790,
+  15714336510,
+  21612669390,
+  32337037640,
+  37971127440,
+  46562975060,
+  52058209530,
+  63219577330,
+  67716818150,
+  74523980050,
+  87529941050,
+  96590367350,
+  103416569620,
+  108748335610,
+  113763845810,
+  125227537420,
+  136305777780,
+  141193578230,
+  152149217230,
+  154618427210
+ ],
+ "chapterNames": [
+  "The BFG-01",
+  "The BFG-02",
+  "The BFG-03",
+  "The BFG-04",
+  "The BFG-05",
+  "The BFG-06",
+  "The BFG-07",
+  "The BFG-08",
+  "The BFG-09",
+  "The BFG-10",
+  "The BFG-11",
+  "The BFG-12",
+  "The BFG-13",
+  "The BFG-14",
+  "The BFG-15",
+  "The BFG-16",
+  "The BFG-17",
+  "The BFG-18",
+  "The BFG-19",
+  "The BFG-20",
+  "The BFG-21",
+  "The BFG-22",
+  "The BFG-23",
+  "The BFG-24"
+ ],
+ "audnex": {
+  "asin": "B0CS4T5Z4M",
+  "brandIntroDurationMs": 1532,
+  "brandOutroDurationMs": 3204,
+  "chapters": [
+   {
+    "lengthMs": 66385,
+    "startOffsetMs": 0,
+    "startOffsetSec": 0,
+    "title": "Opening Credits"
+   },
+   {
+    "lengthMs": 210976,
+    "startOffsetMs": 66385,
+    "startOffsetSec": 66,
+    "title": "Chapter 1: The Witching Hour"
+   },
+   {
+    "lengthMs": 264730,
+    "startOffsetMs": 277361,
+    "startOffsetSec": 277,
+    "title": "Chapter 2: Who?"
+   },
+   {
+    "lengthMs": 220566,
+    "startOffsetMs": 542091,
+    "startOffsetSec": 542,
+    "title": "Chapter 3: The Snatch"
+   },
+   {
+    "lengthMs": 367989,
+    "startOffsetMs": 762657,
+    "startOffsetSec": 762,
+    "title": "Chapter 4: The Cave"
+   },
+   {
+    "lengthMs": 492611,
+    "startOffsetMs": 1130646,
+    "startOffsetSec": 1130,
+    "title": "Chapter 5: The BFG"
+   },
+   {
+    "lengthMs": 585421,
+    "startOffsetMs": 1623257,
+    "startOffsetSec": 1623,
+    "title": "Chapter 6: The Giants"
+   },
+   {
+    "lengthMs": 1046616,
+    "startOffsetMs": 2208678,
+    "startOffsetSec": 2208,
+    "title": "Chapter 7: The Marvellous Ears"
+   },
+   {
+    "lengthMs": 512673,
+    "startOffsetMs": 3255294,
+    "startOffsetSec": 3255,
+    "title": "Chapter 8: Snozzcumbers"
+   },
+   {
+    "lengthMs": 773990,
+    "startOffsetMs": 3767967,
+    "startOffsetSec": 3767,
+    "title": "Chapter 9: The Bloodbottler"
+   },
+   {
+    "lengthMs": 545274,
+    "startOffsetMs": 4541957,
+    "startOffsetSec": 4541,
+    "title": "Chapter 10: Frobscottle and Whizzpoppers"
+   },
+   {
+    "lengthMs": 1146833,
+    "startOffsetMs": 5087231,
+    "startOffsetSec": 5087,
+    "title": "Chapter 11: Journey to Dream Country"
+   },
+   {
+    "lengthMs": 488942,
+    "startOffsetMs": 6234064,
+    "startOffsetSec": 6234,
+    "title": "Chapter 12: Dream-Catching"
+   },
+   {
+    "lengthMs": 714245,
+    "startOffsetMs": 6723006,
+    "startOffsetSec": 6723,
+    "title": "Chapter 13: A Trogglehumper for the Fleshlumpeater"
+   },
+   {
+    "lengthMs": 1399768,
+    "startOffsetMs": 7437251,
+    "startOffsetSec": 7437,
+    "title": "Chapter 14: Dreams"
+   },
+   {
+    "lengthMs": 957660,
+    "startOffsetMs": 8837019,
+    "startOffsetSec": 8837,
+    "title": "Chapter 15: The Great Plan"
+   },
+   {
+    "lengthMs": 714361,
+    "startOffsetMs": 9794679,
+    "startOffsetSec": 9794,
+    "title": "Chapter 16: Mixing the Dream"
+   },
+   {
+    "lengthMs": 585119,
+    "startOffsetMs": 10509040,
+    "startOffsetSec": 10509,
+    "title": "Chapter 17: Journey to London"
+   },
+   {
+    "lengthMs": 524910,
+    "startOffsetMs": 11094159,
+    "startOffsetSec": 11094,
+    "title": "Chapter 18: The Palace"
+   },
+   {
+    "lengthMs": 1202050,
+    "startOffsetMs": 11619069,
+    "startOffsetSec": 11619,
+    "title": "Chapter 19: The Queen"
+   },
+   {
+    "lengthMs": 1198753,
+    "startOffsetMs": 12821119,
+    "startOffsetSec": 12821,
+    "title": "Chapter 20: The Royal Breakfast"
+   },
+   {
+    "lengthMs": 517688,
+    "startOffsetMs": 14019872,
+    "startOffsetSec": 14019,
+    "title": "Chapter 21: The Plan"
+   },
+   {
+    "lengthMs": 1189372,
+    "startOffsetMs": 14537560,
+    "startOffsetSec": 14537,
+    "title": "Chapter 22: Capture!"
+   },
+   {
+    "lengthMs": 266843,
+    "startOffsetMs": 15726932,
+    "startOffsetSec": 15726,
+    "title": "Chapter 23: Feeding Time"
+   },
+   {
+    "lengthMs": 288693,
+    "startOffsetMs": 15993775,
+    "startOffsetSec": 15993,
+    "title": "Chapter 24: The Author"
+   },
+   {
+    "lengthMs": 72190,
+    "startOffsetMs": 16282468,
+    "startOffsetSec": 16282,
+    "title": "End Credits"
+   }
+  ],
+  "isAccurate": true,
+  "region": "ca",
+  "runtimeLengthMs": 16354658,
+  "runtimeLengthSec": 16354,
+  "_region": "ca"
+ }
+}

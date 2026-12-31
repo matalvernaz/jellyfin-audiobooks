@@ -11,6 +11,7 @@ using MediaBrowser.Common.Configuration;
 using MediaBrowser.Common.Extensions;
 using MediaBrowser.Common.Net;
 using MediaBrowser.Controller;
+using MediaBrowser.Controller.Conversions;
 using MediaBrowser.Model.IO;
 using MediaBrowser.Model.Net;
 using MediaBrowser.Model.System;
@@ -32,6 +33,7 @@ public class SystemController : BaseJellyfinApiController
     private readonly IFileSystem _fileSystem;
     private readonly INetworkManager _networkManager;
     private readonly ISystemManager _systemManager;
+    private readonly IConversions _conversions;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SystemController"/> class.
@@ -42,13 +44,15 @@ public class SystemController : BaseJellyfinApiController
     /// <param name="fileSystem">Instance of <see cref="IFileSystem"/> interface.</param>
     /// <param name="networkManager">Instance of <see cref="INetworkManager"/> interface.</param>
     /// <param name="systemManager">Instance of <see cref="ISystemManager"/> interface.</param>
+    /// <param name="conversions">The smaller copies, whose sizes the info names (EchoFin shows them only where they are).</param>
     public SystemController(
         ILogger<SystemController> logger,
         IServerApplicationHost appHost,
         IServerApplicationPaths appPaths,
         IFileSystem fileSystem,
         INetworkManager networkManager,
-        ISystemManager systemManager)
+        ISystemManager systemManager,
+        IConversions conversions)
     {
         _logger = logger;
         _appHost = appHost;
@@ -56,6 +60,7 @@ public class SystemController : BaseJellyfinApiController
         _fileSystem = fileSystem;
         _networkManager = networkManager;
         _systemManager = systemManager;
+        _conversions = conversions;
     }
 
     /// <summary>
@@ -69,7 +74,11 @@ public class SystemController : BaseJellyfinApiController
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public ActionResult<SystemInfo> GetSystemInfo()
-        => _systemManager.GetSystemInfo(Request);
+    {
+        var info = _systemManager.GetSystemInfo(Request);
+        info.EchoFinConversions = _conversions.Profiles();
+        return info;
+    }
 
     /// <summary>
     /// Gets information about the server.
@@ -92,7 +101,11 @@ public class SystemController : BaseJellyfinApiController
     [HttpGet("Info/Public")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public ActionResult<PublicSystemInfo> GetPublicSystemInfo()
-        => _systemManager.GetPublicSystemInfo(Request);
+    {
+        var info = _systemManager.GetPublicSystemInfo(Request);
+        info.EchoFinConversions = _conversions.Profiles();
+        return info;
+    }
 
     /// <summary>
     /// Pings the system.

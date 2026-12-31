@@ -25,6 +25,13 @@ public interface IItemRepository
     BaseItem RetrieveItem(Guid id);
 
     /// <summary>
+    /// Retrieves several items in one read, each as <see cref="RetrieveItem"/> would return it.
+    /// </summary>
+    /// <param name="ids">The ids of the items.</param>
+    /// <returns>The items that exist, in no particular order. An id with no item is left out.</returns>
+    IReadOnlyList<BaseItem> RetrieveItems(IReadOnlyList<Guid> ids);
+
+    /// <summary>
     /// Gets the items.
     /// </summary>
     /// <param name="filter">The query.</param>
@@ -147,6 +154,19 @@ public interface IItemRepository
     /// <param name="filter">The query filter.</param>
     /// <returns>Aggregated filter values.</returns>
     QueryFiltersLegacy GetQueryFiltersLegacy(InternalItemsQuery filter);
+
+    /// <summary>
+    /// Gets how much of each folder's countable descendants is audio described.
+    /// </summary>
+    /// <param name="folderIds">The folders to measure.</param>
+    /// <returns>One row per folder that has any countable descendant.</returns>
+    /// <remarks>
+    /// One call for every folder rather than one per folder. The described predicate is a title
+    /// scan of the whole media stream table, and it costs the same whether it is asked about ten
+    /// episodes or fourteen thousand -- measured at 0.50s either way -- so asking per series makes
+    /// a listing of 25 shows cost thirteen seconds.
+    /// </remarks>
+    IReadOnlyList<DescribedFolderCount> GetAudioDescriptionCoverage(IReadOnlyList<Guid> folderIds);
 
     /// <summary>
     /// Gets whether all children of the requested item have been played.

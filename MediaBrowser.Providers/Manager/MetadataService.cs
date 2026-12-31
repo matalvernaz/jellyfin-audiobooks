@@ -325,6 +325,22 @@ namespace MediaBrowser.Providers.Manager
             }
         }
 
+        /// <summary>
+        /// Brings a lookup up to date with what the pre-refresh providers found.
+        /// </summary>
+        /// <param name="item">The item, as the pre-refresh providers left it.</param>
+        /// <param name="id">The lookup, taken before they ran.</param>
+        /// <param name="options">The refresh options.</param>
+        /// <returns>The lookup the remote providers are given.</returns>
+        /// <remarks>
+        /// The lookup is built before the pre-refresh providers run, so anything
+        /// they read off the file reaches the remote providers one refresh late.
+        /// On an item's first refresh that is everything its tags say. Unchanged
+        /// here; a service whose remote providers need those values overrides it.
+        /// </remarks>
+        protected virtual TIdType UpdateLookupInfo(TItemType item, TIdType id, MetadataRefreshOptions options)
+            => id;
+
         protected virtual Task AfterMetadataRefresh(TItemType item, MetadataRefreshOptions refreshOptions, CancellationToken cancellationToken)
         {
             item.AfterMetadataRefresh();
@@ -786,6 +802,9 @@ namespace MediaBrowser.Providers.Manager
             {
                 return refreshResult;
             }
+
+            // The lookup was taken before the pre-refresh providers ran; see UpdateLookupInfo.
+            id = UpdateLookupInfo(item, id, options);
 
             var temp = new MetadataResult<TItemType>
             {

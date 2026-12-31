@@ -11,6 +11,22 @@ namespace Jellyfin.Naming.Tests.AudioBook
     {
         private readonly NamingOptions _namingOptions = new NamingOptions();
 
+        [Theory]
+        [InlineData("Book CD1 - 01", "Book CD1 - 20", "Book CD2 - 01")]
+        [InlineData("Book (1)", "Book (2)", "Book (3)")]
+        [InlineData("Book 1 of 3", "Book 2 of 3", "Book 3 of 3")]
+        public void ExplicitRipPartsSurviveTheWholeNamingPipeline(string first, string second, string third)
+        {
+            var result = GetResolver().Resolve(new[] { first, second, third }.Select(name => new FileSystemMetadata
+            {
+                FullName = "/books/Book/" + name + ".m4b"
+            })).ToList();
+            var book = Assert.Single(result);
+            Assert.Equal(3, book.Files.Count);
+            Assert.Empty(book.Extras);
+            Assert.Empty(book.AlternateVersions);
+        }
+
         [Fact]
         public void TestStackAndExtras()
         {

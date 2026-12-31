@@ -1,0 +1,671 @@
+{
+ "book": "Storm World",
+ "asin": "B07L1694R1",
+ "measuredAt": "2026-10-08 live DB (research copy)",
+ "runTimeTicks": 579892405437,
+ "firstFile": "/media/books/B. V. Larson/Undying Mercenaries/Storm World/Storm World-01.mp3",
+ "chapterStartsTicks": [
+  0,
+  8424700230,
+  15780319730,
+  23633309750,
+  28375289340,
+  35588339230,
+  44012079370,
+  53860589570,
+  58552409520,
+  66125829470,
+  73972319270,
+  82893889340,
+  94166709290,
+  102322019040,
+  108071278900,
+  116130928789,
+  126725728789,
+  133514778679,
+  142149348749,
+  148193498859,
+  154356998629,
+  161491558719,
+  167536178669,
+  177421378669,
+  185638458489,
+  190908928328,
+  200320908378,
+  209396658038,
+  215735707928,
+  222299527428,
+  227491047608,
+  232185657588,
+  236570517448,
+  241195006788,
+  247540556898,
+  253484396808,
+  259744956898,
+  265420376848,
+  274885297028,
+  284231326958,
+  290346536938,
+  297209426738,
+  305071706558,
+  313626866648,
+  319757866648,
+  327523086597,
+  336122826737,
+  344554456667,
+  356554996807,
+  362251776857,
+  368658166877,
+  377659616767,
+  385765706567,
+  393992996367,
+  401928646257,
+  409583336057,
+  417641585947,
+  422525205897,
+  429270605897,
+  436177146037,
+  443275025857,
+  449037285717,
+  454424315647,
+  459053905217,
+  472345935147,
+  481607445347,
+  489059195457,
+  496810945567,
+  503136525617,
+  508668445797,
+  518281505657,
+  526199505207,
+  533348464847,
+  542100995007,
+  548400565077,
+  555309895237,
+  559969215417,
+  567408885257
+ ],
+ "chapterNames": [
+  "Storm World-01",
+  "Storm World-02",
+  "Storm World-03",
+  "Storm World-04",
+  "Storm World-05",
+  "Storm World-06",
+  "Storm World-07",
+  "Storm World-08",
+  "Storm World-09",
+  "Storm World-10",
+  "Storm World-11",
+  "Storm World-12",
+  "Storm World-13",
+  "Storm World-14",
+  "Storm World-15",
+  "Storm World-16",
+  "Storm World-17",
+  "Storm World-18",
+  "Storm World-19",
+  "Storm World-20",
+  "Storm World-21",
+  "Storm World-22",
+  "Storm World-23",
+  "Storm World-24",
+  "Storm World-25",
+  "Storm World-26",
+  "Storm World-27",
+  "Storm World-28",
+  "Storm World-29",
+  "Storm World-30",
+  "Storm World-31",
+  "Storm World-32",
+  "Storm World-33",
+  "Storm World-34",
+  "Storm World-35",
+  "Storm World-36",
+  "Storm World-37",
+  "Storm World-38",
+  "Storm World-39",
+  "Storm World-40",
+  "Storm World-41",
+  "Storm World-42",
+  "Storm World-43",
+  "Storm World-44",
+  "Storm World-45",
+  "Storm World-46",
+  "Storm World-47",
+  "Storm World-48",
+  "Storm World-49",
+  "Storm World-50",
+  "Storm World-51",
+  "Storm World-52",
+  "Storm World-53",
+  "Storm World-54",
+  "Storm World-55",
+  "Storm World-56",
+  "Storm World-57",
+  "Storm World-58",
+  "Storm World-59",
+  "Storm World-60",
+  "Storm World-61",
+  "Storm World-62",
+  "Storm World-63",
+  "Storm World-64",
+  "Storm World-65",
+  "Storm World-66",
+  "Storm World-67",
+  "Storm World-68",
+  "Storm World-69",
+  "Storm World-70",
+  "Storm World-71",
+  "Storm World-72",
+  "Storm World-73",
+  "Storm World-74",
+  "Storm World-75",
+  "Storm World-76",
+  "Storm World-77",
+  "Storm World-78"
+ ],
+ "audnex": {
+  "asin": "B07L1694R1",
+  "brandIntroDurationMs": 1904,
+  "brandOutroDurationMs": 4969,
+  "chapters": [
+   {
+    "lengthMs": 11796,
+    "startOffsetMs": 0,
+    "startOffsetSec": 0,
+    "title": "Opening Credits"
+   },
+   {
+    "lengthMs": 8019,
+    "startOffsetMs": 11796,
+    "startOffsetSec": 11,
+    "title": "Epigraph"
+   },
+   {
+    "lengthMs": 824230,
+    "startOffsetMs": 19815,
+    "startOffsetSec": 19,
+    "title": "Chapter 1"
+   },
+   {
+    "lengthMs": 736211,
+    "startOffsetMs": 844045,
+    "startOffsetSec": 844,
+    "title": "Chapter 2"
+   },
+   {
+    "lengthMs": 785205,
+    "startOffsetMs": 1580256,
+    "startOffsetSec": 1580,
+    "title": "Chapter 3"
+   },
+   {
+    "lengthMs": 474337,
+    "startOffsetMs": 2365461,
+    "startOffsetSec": 2365,
+    "title": "Chapter 4"
+   },
+   {
+    "lengthMs": 721258,
+    "startOffsetMs": 2839798,
+    "startOffsetSec": 2839,
+    "title": "Chapter 5"
+   },
+   {
+    "lengthMs": 842373,
+    "startOffsetMs": 3561056,
+    "startOffsetSec": 3561,
+    "title": "Chapter 6"
+   },
+   {
+    "lengthMs": 984758,
+    "startOffsetMs": 4403429,
+    "startOffsetSec": 4403,
+    "title": "Chapter 7"
+   },
+   {
+    "lengthMs": 469275,
+    "startOffsetMs": 5388187,
+    "startOffsetSec": 5388,
+    "title": "Chapter 8"
+   },
+   {
+    "lengthMs": 757156,
+    "startOffsetMs": 5857462,
+    "startOffsetSec": 5857,
+    "title": "Chapter 9"
+   },
+   {
+    "lengthMs": 784648,
+    "startOffsetMs": 6614618,
+    "startOffsetSec": 6614,
+    "title": "Chapter 10"
+   },
+   {
+    "lengthMs": 892157,
+    "startOffsetMs": 7399266,
+    "startOffsetSec": 7399,
+    "title": "Chapter 11"
+   },
+   {
+    "lengthMs": 1126817,
+    "startOffsetMs": 8291423,
+    "startOffsetSec": 8291,
+    "title": "Chapter 12"
+   },
+   {
+    "lengthMs": 815531,
+    "startOffsetMs": 9418240,
+    "startOffsetSec": 9418,
+    "title": "Chapter 13"
+   },
+   {
+    "lengthMs": 574972,
+    "startOffsetMs": 10233771,
+    "startOffsetSec": 10233,
+    "title": "Chapter 14"
+   },
+   {
+    "lengthMs": 806011,
+    "startOffsetMs": 10808743,
+    "startOffsetSec": 10808,
+    "title": "Chapter 15"
+   },
+   {
+    "lengthMs": 1059387,
+    "startOffsetMs": 11614754,
+    "startOffsetSec": 11614,
+    "title": "Chapter 16"
+   },
+   {
+    "lengthMs": 678951,
+    "startOffsetMs": 12674141,
+    "startOffsetSec": 12674,
+    "title": "Chapter 17"
+   },
+   {
+    "lengthMs": 863457,
+    "startOffsetMs": 13353092,
+    "startOffsetSec": 13353,
+    "title": "Chapter 18"
+   },
+   {
+    "lengthMs": 604415,
+    "startOffsetMs": 14216549,
+    "startOffsetSec": 14216,
+    "title": "Chapter 19"
+   },
+   {
+    "lengthMs": 616350,
+    "startOffsetMs": 14820964,
+    "startOffsetSec": 14820,
+    "title": "Chapter 20"
+   },
+   {
+    "lengthMs": 713456,
+    "startOffsetMs": 15437314,
+    "startOffsetSec": 15437,
+    "title": "Chapter 21"
+   },
+   {
+    "lengthMs": 604090,
+    "startOffsetMs": 16150770,
+    "startOffsetSec": 16150,
+    "title": "Chapter 22"
+   },
+   {
+    "lengthMs": 988891,
+    "startOffsetMs": 16754860,
+    "startOffsetSec": 16754,
+    "title": "Chapter 23"
+   },
+   {
+    "lengthMs": 821754,
+    "startOffsetMs": 17743751,
+    "startOffsetSec": 17743,
+    "title": "Chapter 24"
+   },
+   {
+    "lengthMs": 527139,
+    "startOffsetMs": 18565505,
+    "startOffsetSec": 18565,
+    "title": "Chapter 25"
+   },
+   {
+    "lengthMs": 941011,
+    "startOffsetMs": 19092644,
+    "startOffsetSec": 19092,
+    "title": "Chapter 26"
+   },
+   {
+    "lengthMs": 907528,
+    "startOffsetMs": 20033655,
+    "startOffsetSec": 20033,
+    "title": "Chapter 27"
+   },
+   {
+    "lengthMs": 633904,
+    "startOffsetMs": 20941183,
+    "startOffsetSec": 20941,
+    "title": "Chapter 28"
+   },
+   {
+    "lengthMs": 656428,
+    "startOffsetMs": 21575087,
+    "startOffsetSec": 21575,
+    "title": "Chapter 29"
+   },
+   {
+    "lengthMs": 519105,
+    "startOffsetMs": 22231515,
+    "startOffsetSec": 22231,
+    "title": "Chapter 30"
+   },
+   {
+    "lengthMs": 469368,
+    "startOffsetMs": 22750620,
+    "startOffsetSec": 22750,
+    "title": "Chapter 31"
+   },
+   {
+    "lengthMs": 438532,
+    "startOffsetMs": 23219988,
+    "startOffsetSec": 23219,
+    "title": "Chapter 32"
+   },
+   {
+    "lengthMs": 462448,
+    "startOffsetMs": 23658520,
+    "startOffsetSec": 23658,
+    "title": "Chapter 33"
+   },
+   {
+    "lengthMs": 634554,
+    "startOffsetMs": 24120968,
+    "startOffsetSec": 24120,
+    "title": "Chapter 34"
+   },
+   {
+    "lengthMs": 594337,
+    "startOffsetMs": 24755522,
+    "startOffsetSec": 24755,
+    "title": "Chapter 35"
+   },
+   {
+    "lengthMs": 626056,
+    "startOffsetMs": 25349859,
+    "startOffsetSec": 25349,
+    "title": "Chapter 36"
+   },
+   {
+    "lengthMs": 567495,
+    "startOffsetMs": 25975915,
+    "startOffsetSec": 25975,
+    "title": "Chapter 37"
+   },
+   {
+    "lengthMs": 946584,
+    "startOffsetMs": 26543410,
+    "startOffsetSec": 26543,
+    "title": "Chapter 38"
+   },
+   {
+    "lengthMs": 934510,
+    "startOffsetMs": 27489994,
+    "startOffsetSec": 27489,
+    "title": "Chapter 39"
+   },
+   {
+    "lengthMs": 610499,
+    "startOffsetMs": 28424504,
+    "startOffsetSec": 28424,
+    "title": "Chapter 40"
+   },
+   {
+    "lengthMs": 686196,
+    "startOffsetMs": 29035003,
+    "startOffsetSec": 29035,
+    "title": "Chapter 41"
+   },
+   {
+    "lengthMs": 786274,
+    "startOffsetMs": 29721199,
+    "startOffsetSec": 29721,
+    "title": "Chapter 42"
+   },
+   {
+    "lengthMs": 855469,
+    "startOffsetMs": 30507473,
+    "startOffsetSec": 30507,
+    "title": "Chapter 43"
+   },
+   {
+    "lengthMs": 613099,
+    "startOffsetMs": 31362942,
+    "startOffsetSec": 31362,
+    "title": "Chapter 44"
+   },
+   {
+    "lengthMs": 776568,
+    "startOffsetMs": 31976041,
+    "startOffsetSec": 31976,
+    "title": "Chapter 45"
+   },
+   {
+    "lengthMs": 859974,
+    "startOffsetMs": 32752609,
+    "startOffsetSec": 32752,
+    "title": "Chapter 46"
+   },
+   {
+    "lengthMs": 842605,
+    "startOffsetMs": 33612583,
+    "startOffsetSec": 33612,
+    "title": "Chapter 47"
+   },
+   {
+    "lengthMs": 1200610,
+    "startOffsetMs": 34455188,
+    "startOffsetSec": 34455,
+    "title": "Chapter 48"
+   },
+   {
+    "lengthMs": 569678,
+    "startOffsetMs": 35655798,
+    "startOffsetSec": 35655,
+    "title": "Chapter 49"
+   },
+   {
+    "lengthMs": 640499,
+    "startOffsetMs": 36225476,
+    "startOffsetSec": 36225,
+    "title": "Chapter 50"
+   },
+   {
+    "lengthMs": 900144,
+    "startOffsetMs": 36865975,
+    "startOffsetSec": 36865,
+    "title": "Chapter 51"
+   },
+   {
+    "lengthMs": 810608,
+    "startOffsetMs": 37766119,
+    "startOffsetSec": 37766,
+    "title": "Chapter 52"
+   },
+   {
+    "lengthMs": 822729,
+    "startOffsetMs": 38576727,
+    "startOffsetSec": 38576,
+    "title": "Chapter 53"
+   },
+   {
+    "lengthMs": 793332,
+    "startOffsetMs": 39399456,
+    "startOffsetSec": 39399,
+    "title": "Chapter 54"
+   },
+   {
+    "lengthMs": 765561,
+    "startOffsetMs": 40192788,
+    "startOffsetSec": 40192,
+    "title": "Chapter 55"
+   },
+   {
+    "lengthMs": 805778,
+    "startOffsetMs": 40958349,
+    "startOffsetSec": 40958,
+    "title": "Chapter 56"
+   },
+   {
+    "lengthMs": 488408,
+    "startOffsetMs": 41764127,
+    "startOffsetSec": 41764,
+    "title": "Chapter 57"
+   },
+   {
+    "lengthMs": 674446,
+    "startOffsetMs": 42252535,
+    "startOffsetSec": 42252,
+    "title": "Chapter 58"
+   },
+   {
+    "lengthMs": 690654,
+    "startOffsetMs": 42926981,
+    "startOffsetSec": 42926,
+    "title": "Chapter 59"
+   },
+   {
+    "lengthMs": 709741,
+    "startOffsetMs": 43617635,
+    "startOffsetSec": 43617,
+    "title": "Chapter 60"
+   },
+   {
+    "lengthMs": 576179,
+    "startOffsetMs": 44327376,
+    "startOffsetSec": 44327,
+    "title": "Chapter 61"
+   },
+   {
+    "lengthMs": 538702,
+    "startOffsetMs": 44903555,
+    "startOffsetSec": 44903,
+    "title": "Chapter 62"
+   },
+   {
+    "lengthMs": 463052,
+    "startOffsetMs": 45442257,
+    "startOffsetSec": 45442,
+    "title": "Chapter 63"
+   },
+   {
+    "lengthMs": 1329203,
+    "startOffsetMs": 45905309,
+    "startOffsetSec": 45905,
+    "title": "Chapter 64"
+   },
+   {
+    "lengthMs": 926894,
+    "startOffsetMs": 47234512,
+    "startOffsetSec": 47234,
+    "title": "Chapter 65"
+   },
+   {
+    "lengthMs": 745035,
+    "startOffsetMs": 48161406,
+    "startOffsetSec": 48161,
+    "title": "Chapter 66"
+   },
+   {
+    "lengthMs": 775778,
+    "startOffsetMs": 48906441,
+    "startOffsetSec": 48906,
+    "title": "Chapter 67"
+   },
+   {
+    "lengthMs": 632558,
+    "startOffsetMs": 49682219,
+    "startOffsetSec": 49682,
+    "title": "Chapter 68"
+   },
+   {
+    "lengthMs": 553238,
+    "startOffsetMs": 50314777,
+    "startOffsetSec": 50314,
+    "title": "Chapter 69"
+   },
+   {
+    "lengthMs": 961306,
+    "startOffsetMs": 50868015,
+    "startOffsetSec": 50868,
+    "title": "Chapter 70"
+   },
+   {
+    "lengthMs": 791754,
+    "startOffsetMs": 51829321,
+    "startOffsetSec": 51829,
+    "title": "Chapter 71"
+   },
+   {
+    "lengthMs": 714942,
+    "startOffsetMs": 52621075,
+    "startOffsetSec": 52621,
+    "title": "Chapter 72"
+   },
+   {
+    "lengthMs": 875206,
+    "startOffsetMs": 53336017,
+    "startOffsetSec": 53336,
+    "title": "Chapter 73"
+   },
+   {
+    "lengthMs": 630050,
+    "startOffsetMs": 54211223,
+    "startOffsetSec": 54211,
+    "title": "Chapter 74"
+   },
+   {
+    "lengthMs": 690932,
+    "startOffsetMs": 54841273,
+    "startOffsetSec": 54841,
+    "title": "Chapter 75"
+   },
+   {
+    "lengthMs": 465978,
+    "startOffsetMs": 55532205,
+    "startOffsetSec": 55532,
+    "title": "Chapter 76"
+   },
+   {
+    "lengthMs": 743920,
+    "startOffsetMs": 55998183,
+    "startOffsetSec": 55998,
+    "title": "Chapter 77"
+   },
+   {
+    "lengthMs": 960923,
+    "startOffsetMs": 56742103,
+    "startOffsetSec": 56742,
+    "title": "Chapter 78"
+   },
+   {
+    "lengthMs": 28134,
+    "startOffsetMs": 57703026,
+    "startOffsetSec": 57703,
+    "title": "End Credits"
+   },
+   {
+    "lengthMs": 262730,
+    "startOffsetMs": 57731160,
+    "startOffsetSec": 57731,
+    "title": "Special Preview: Starship Pandora"
+   }
+  ],
+  "isAccurate": true,
+  "region": "us",
+  "runtimeLengthMs": 57993890,
+  "runtimeLengthSec": 57993,
+  "_region": "us"
+ }
+}

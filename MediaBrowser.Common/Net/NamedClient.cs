@@ -24,5 +24,16 @@ namespace MediaBrowser.Common.Net
         /// Non happy eyeballs implementation.
         /// </summary>
         public const string DirectIp = nameof(DirectIp);
+
+        /// <summary>
+        /// Gets the value for the podcast named http client, which connects only to public addresses.
+        /// </summary>
+        public const string Podcasts = nameof(Podcasts);
+
+        /// <summary>
+        /// Gets the value for the Apple push named http client, which logs no request: a request's address carries
+        /// the device's push token.
+        /// </summary>
+        public const string Apns = nameof(Apns);
     }
 }

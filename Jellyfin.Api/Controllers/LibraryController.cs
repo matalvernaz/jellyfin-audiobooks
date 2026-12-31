@@ -38,6 +38,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using Microsoft.Net.Http.Headers;
 
 namespace Jellyfin.Api.Controllers;
 
@@ -698,15 +699,11 @@ public class LibraryController : BaseJellyfinApiController
             }
         }
 
-        if (user is not null)
-        {
-            await LogDownloadAsync(item, user).ConfigureAwait(false);
-        }
-
         // Quotes are valid in linux. They'll possibly cause issues here.
         var filename = Path.GetFileName(item.Path)?.Replace("\"", string.Empty, StringComparison.Ordinal);
 
         var filePath = item.Path;
+        EntityTagHeaderValue? entityTag = null;
         if (item.IsFileProtocol)
         {
             // PhysicalFile does not work well with symlinks at the moment.
@@ -715,9 +712,22 @@ public class LibraryController : BaseJellyfinApiController
             {
                 filePath = resolved.FullName;
             }
+
+            entityTag = DownloadResumption.EntityTagFor(new FileInfo(filePath));
         }
 
-        return PhysicalFile(filePath, MimeTypes.GetMimeType(filePath), filename, true);
+        // A download that was cut off and carries on is still the one that was noted when it began.
+        if (user is not null && !DownloadResumption.IsContinuation(Request, entityTag))
+        {
+            await LogDownloadAsync(item, user).ConfigureAwait(false);
+        }
+
+        return new PhysicalFileResult(filePath, MimeTypes.GetMimeType(filePath))
+        {
+            FileDownloadName = filename,
+            EntityTag = entityTag,
+            EnableRangeProcessing = true,
+        };
     }
 
     /// <summary>
@@ -1022,6 +1032,7 @@ public class LibraryController : BaseJellyfinApiController
             CollectionType.movies => new[] { "Movie" },
             CollectionType.tvshows => new[] { "Series", "Season", "Episode" },
             CollectionType.books => new[] { "Book", "AudioBook" },
+            CollectionType.podcasts => new[] { "Podcast", "PodcastEpisode" },
             CollectionType.music => new[] { "MusicArtist", "MusicAlbum", "Audio", "MusicVideo" },
             CollectionType.homevideos => new[] { "Video", "Photo" },
             CollectionType.photos => new[] { "Video", "Photo" },

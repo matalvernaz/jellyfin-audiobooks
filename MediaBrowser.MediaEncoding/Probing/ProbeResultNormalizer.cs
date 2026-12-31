@@ -1433,6 +1433,13 @@ namespace MediaBrowser.MediaEncoding.Probing
             // Disc number
             audio.ParentIndexNumber = GetDictionaryTrackOrDiscNumber(tags, "disc");
 
+            // ATL is the primary reader for these two, but it returns an empty
+            // Track for a file whose atom table it cannot parse, and a malformed
+            // m4b then loses its series entirely. ffprobe is tolerant, so carry
+            // the raw values through as a fallback for AudioFileProber.
+            audio.SeriesName = tags.GetFirstNotNullNorWhiteSpaceValue("series", "mvnm");
+            audio.SeriesPart = tags.GetFirstNotNullNorWhiteSpaceValue("series-part", "mvin");
+
             // There's several values in tags may or may not be present
             FetchStudios(audio, tags, "organization");
             FetchStudios(audio, tags, "ensemble");

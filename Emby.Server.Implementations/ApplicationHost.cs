@@ -61,12 +61,14 @@ using MediaBrowser.Controller.Chapters;
 using MediaBrowser.Controller.ClientEvent;
 using MediaBrowser.Controller.Collections;
 using MediaBrowser.Controller.Configuration;
+using MediaBrowser.Controller.Conversions;
 using MediaBrowser.Controller.Drawing;
 using MediaBrowser.Controller.Dto;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.TV;
 using MediaBrowser.Controller.IO;
 using MediaBrowser.Controller.Library;
+using MediaBrowser.Controller.LibraryNotices;
 using MediaBrowser.Controller.LibraryTaskScheduler;
 using MediaBrowser.Controller.LiveTv;
 using MediaBrowser.Controller.Lyrics;
@@ -75,6 +77,7 @@ using MediaBrowser.Controller.MediaSegments;
 using MediaBrowser.Controller.Net;
 using MediaBrowser.Controller.Persistence;
 using MediaBrowser.Controller.Playlists;
+using MediaBrowser.Controller.Podcasts;
 using MediaBrowser.Controller.Providers;
 using MediaBrowser.Controller.QuickConnect;
 using MediaBrowser.Controller.Resolvers;
@@ -98,6 +101,8 @@ using MediaBrowser.Model.Tasks;
 using MediaBrowser.Providers.Books;
 using MediaBrowser.Providers.Books.ComicBookInfo;
 using MediaBrowser.Providers.Books.ComicInfo;
+using MediaBrowser.Providers.Conversions;
+using MediaBrowser.Providers.LibraryNotices;
 using MediaBrowser.Providers.Lyric;
 using MediaBrowser.Providers.Manager;
 using MediaBrowser.Providers.Plugins.ListenBrainz;
@@ -105,6 +110,7 @@ using MediaBrowser.Providers.Plugins.ListenBrainz.Api;
 using MediaBrowser.Providers.Plugins.Tmdb;
 using MediaBrowser.Providers.Plugins.Tmdb.Movies;
 using MediaBrowser.Providers.Plugins.Tmdb.TV;
+using MediaBrowser.Providers.Podcasts;
 using MediaBrowser.Providers.Subtitles;
 using MediaBrowser.XbmcMetadata.Providers;
 using Microsoft.AspNetCore.Http;
@@ -600,6 +606,16 @@ namespace Emby.Server.Implementations
             serviceCollection.AddSingleton<ILyricManager, LyricManager>();
 
             serviceCollection.AddSingleton<IProviderManager, ProviderManager>();
+            serviceCollection.AddSingleton<IPodcastPush, PodcastPushService>();
+            serviceCollection.AddSingleton<IPodcastFetcher, PodcastFetcher>();
+
+            // One instance answers the app's switches and hears the library: the host starts it (Startup).
+            serviceCollection.AddSingleton<LibraryNoticeService>();
+            serviceCollection.AddSingleton<ILibraryNotices>(provider => provider.GetRequiredService<LibraryNoticeService>());
+
+            // Smaller copies for EchoFin's downloads: one instance answers the routes and makes the copies (Startup starts it).
+            serviceCollection.AddSingleton<ConversionService>();
+            serviceCollection.AddSingleton<IConversions>(provider => provider.GetRequiredService<ConversionService>());
 
             // TODO: Refactor to eliminate the circular dependency here so that Lazy<T> isn't required
             serviceCollection.AddTransient(provider => new Lazy<ILiveTvManager>(provider.GetRequiredService<ILiveTvManager>));

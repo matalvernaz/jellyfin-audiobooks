@@ -29,6 +29,8 @@ public static class DtoExtensions
                 return [BaseItemKind.MusicVideo];
             case CollectionType.books:
                 return [BaseItemKind.Book, BaseItemKind.AudioBook];
+            case CollectionType.podcasts:
+                return [BaseItemKind.Podcast];
             case CollectionType.boxsets:
                 return [BaseItemKind.BoxSet];
             case CollectionType.homevideos:

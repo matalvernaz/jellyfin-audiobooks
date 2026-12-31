@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Emby.Server.Implementations.Dto;
 using Emby.Server.Implementations.Playlists;
 using Jellyfin.Data.Enums;
@@ -185,8 +186,11 @@ public class DtoServiceImageInheritanceTests
 
         // AttachPeople still resolves each distinct name to its Person entity to attach images.
         libraryManager
-            .Setup(x => x.GetPerson("Some Actor"))
-            .Returns(new Person { Id = Guid.NewGuid(), Name = "Some Actor" });
+            .Setup(x => x.GetPeopleByNames(It.IsAny<IReadOnlyCollection<string>>()))
+            .Returns(new Dictionary<string, Person>(StringComparer.Ordinal)
+            {
+                ["Some Actor"] = new Person { Id = Guid.NewGuid(), Name = "Some Actor" }
+            });
 
         var dtoService = BuildDtoService(libraryManager);
 
@@ -204,6 +208,134 @@ public class DtoServiceImageInheritanceTests
         // People are batched once for the whole set, never once per item.
         libraryManager.Verify(x => x.GetPeopleByItems(It.IsAny<IReadOnlyList<Guid>>()), Times.Once);
         libraryManager.Verify(x => x.GetPeople(It.IsAny<BaseItem>()), Times.Never);
+    }
+
+    [Fact]
+    public void GetBaseItemDtos_Items_ResolveEveryPersonInOneRead_WithoutPerNameLookup()
+    {
+        var movieOne = new Movie { Id = Guid.NewGuid(), Name = "One", ImageInfos = [] };
+        var movieTwo = new Movie { Id = Guid.NewGuid(), Name = "Two", ImageInfos = [] };
+        var movieWithNobody = new Movie { Id = Guid.NewGuid(), Name = "Three", ImageInfos = [] };
+
+        var actor = MakePerson("Some Actor", "/people/some-actor.jpg");
+        var director = MakePerson("Some Director", "/people/some-director.jpg");
+
+        var libraryManager = new Mock<ILibraryManager>();
+        libraryManager
+            .Setup(x => x.GetPeopleByItems(It.IsAny<IReadOnlyList<Guid>>()))
+            .Returns(new Dictionary<Guid, IReadOnlyList<PersonInfo>>
+            {
+                [movieOne.Id] =
+                [
+                    new PersonInfo { ItemId = movieOne.Id, Name = "Some Actor", Type = PersonKind.Actor },
+                    new PersonInfo { ItemId = movieOne.Id, Name = "Some Director", Type = PersonKind.Director }
+                ],
+                [movieTwo.Id] =
+                [
+                    new PersonInfo { ItemId = movieTwo.Id, Name = "Some Director", Type = PersonKind.Director },
+                    new PersonInfo { ItemId = movieTwo.Id, Name = "Nobody On File", Type = PersonKind.Writer }
+                ]
+            });
+
+        // DtoService resolves the Person behind every name on the page in ONE read (GetPeopleByNames)
+        // before the per-item loop. A regression to the per-name path would call GetPerson once per
+        // name per item, thousands of queries for a page of films; it is intentionally left unset so
+        // such a regression resolves nobody and fails here.
+        IReadOnlyCollection<string>? namesAskedFor = null;
+        libraryManager
+            .Setup(x => x.GetPeopleByNames(It.IsAny<IReadOnlyCollection<string>>()))
+            .Callback<IReadOnlyCollection<string>>(names => namesAskedFor = names)
+            .Returns(new Dictionary<string, Person>(StringComparer.Ordinal)
+            {
+                ["Some Actor"] = actor,
+                ["Some Director"] = director
+            });
+
+        var dtoService = BuildDtoService(libraryManager);
+
+        var options = new DtoOptions(false) { Fields = [ItemFields.People] };
+        var dtos = dtoService.GetBaseItemDtos([movieOne, movieTwo, movieWithNobody], options);
+
+        Assert.Equal(3, dtos.Count);
+
+        Assert.Equal(new[] { "Some Actor", "Some Director" }, dtos[0].People.Select(p => p.Name));
+        Assert.Equal(new[] { actor.Id, director.Id }, dtos[0].People.Select(p => p.Id));
+        Assert.Equal(new[] { "/people/some-actor.jpg", "/people/some-director.jpg" }, dtos[0].People.Select(p => p.PrimaryImageTag));
+
+        // A name with no Person behind it is left out, as it was when each name was looked up alone.
+        var onlyPerson = Assert.Single(dtos[1].People);
+        Assert.Equal(director.Id, onlyPerson.Id);
+        Assert.Equal("/people/some-director.jpg", onlyPerson.PrimaryImageTag);
+
+        Assert.Empty(dtos[2].People);
+
+        // One read for every name on the page, each name once, and never one read per name.
+        Assert.NotNull(namesAskedFor);
+        Assert.Equal(new[] { "Nobody On File", "Some Actor", "Some Director" }, namesAskedFor.Order(StringComparer.Ordinal));
+        libraryManager.Verify(x => x.GetPeopleByNames(It.IsAny<IReadOnlyCollection<string>>()), Times.Once);
+        libraryManager.Verify(x => x.GetPerson(It.IsAny<string>()), Times.Never);
+    }
+
+    [Fact]
+    public void GetBaseItemDto_OneItem_ResolvesItsPeopleInOneRead_WithoutPerNameLookup()
+    {
+        var movie = new Movie { Id = Guid.NewGuid(), Name = "One", ImageInfos = [] };
+        var actor = MakePerson("Some Actor", "/people/some-actor.jpg");
+        var director = MakePerson("Some Director", "/people/some-director.jpg");
+
+        var libraryManager = new Mock<ILibraryManager>();
+        libraryManager
+            .Setup(x => x.GetPeople(movie))
+            .Returns(
+            [
+                new PersonInfo { ItemId = movie.Id, Name = "Some Actor", Type = PersonKind.Actor },
+                new PersonInfo { ItemId = movie.Id, Name = "Some Director", Type = PersonKind.Director }
+            ]);
+        libraryManager
+            .Setup(x => x.GetPeopleByNames(It.IsAny<IReadOnlyCollection<string>>()))
+            .Returns(new Dictionary<string, Person>(StringComparer.Ordinal)
+            {
+                ["Some Actor"] = actor,
+                ["Some Director"] = director
+            });
+
+        var dtoService = BuildDtoService(libraryManager);
+
+        var dto = dtoService.GetBaseItemDto(movie, new DtoOptions(false) { Fields = [ItemFields.People] });
+
+        Assert.Equal(new[] { actor.Id, director.Id }, dto.People.Select(p => p.Id));
+        Assert.Equal(new[] { "/people/some-actor.jpg", "/people/some-director.jpg" }, dto.People.Select(p => p.PrimaryImageTag));
+
+        // The single item path has no page to batch across, and still reads its people together.
+        libraryManager.Verify(x => x.GetPeopleByNames(It.IsAny<IReadOnlyCollection<string>>()), Times.Once);
+        libraryManager.Verify(x => x.GetPerson(It.IsAny<string>()), Times.Never);
+    }
+
+    [Fact]
+    public void GetBaseItemDtos_PeopleCannotBeRead_StillAnswersTheItems()
+    {
+        var movie = new Movie { Id = Guid.NewGuid(), Name = "One", ImageInfos = [] };
+
+        var libraryManager = new Mock<ILibraryManager>();
+        libraryManager
+            .Setup(x => x.GetPeopleByItems(It.IsAny<IReadOnlyList<Guid>>()))
+            .Returns(new Dictionary<Guid, IReadOnlyList<PersonInfo>>
+            {
+                [movie.Id] = [new PersonInfo { ItemId = movie.Id, Name = "Some Actor", Type = PersonKind.Actor }]
+            });
+        libraryManager
+            .Setup(x => x.GetPeopleByNames(It.IsAny<IReadOnlyCollection<string>>()))
+            .Throws(new InvalidOperationException("the database is busy"));
+
+        var dtoService = BuildDtoService(libraryManager);
+
+        var dtos = dtoService.GetBaseItemDtos([movie], new DtoOptions(false) { Fields = [ItemFields.People] });
+
+        // A failed lookup used to cost one person their entry. A failed read of all of them costs
+        // every entry, and the item itself is still answered.
+        var dto = Assert.Single(dtos);
+        Assert.Equal("One", dto.Name);
+        Assert.Empty(dto.People);
     }
 
     [Fact]
@@ -283,6 +415,21 @@ public class DtoServiceImageInheritanceTests
         Assert.Equal(3, dtos[0].MediaSourceCount);
         libraryManager.Verify(x => x.GetItemIdsWithAlternateVersions(It.IsAny<IReadOnlyList<Guid>>()), Times.Once);
     }
+
+    private static Person MakePerson(string name, string imagePath) => new()
+    {
+        Id = Guid.NewGuid(),
+        Name = name,
+        ImageInfos =
+        [
+            new ItemImageInfo
+            {
+                Type = ImageType.Primary,
+                Path = imagePath,
+                DateModified = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+            }
+        ]
+    };
 
     private static DtoService BuildDtoService(BaseItem displayParent)
     {

@@ -33,7 +33,8 @@ namespace MediaBrowser.Controller.Entities
             Jellyfin.Data.Enums.CollectionType.homevideos,
             Jellyfin.Data.Enums.CollectionType.photos,
             Jellyfin.Data.Enums.CollectionType.music,
-            Jellyfin.Data.Enums.CollectionType.boxsets
+            Jellyfin.Data.Enums.CollectionType.boxsets,
+            Jellyfin.Data.Enums.CollectionType.podcasts
         };
 
         public static ITVSeriesManager TVSeriesManager { get; set; }

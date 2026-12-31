@@ -165,8 +165,10 @@ public class ItemsController : BaseJellyfinApiController
     /// <param name="genreIds">Optional. If specified, results will be filtered based on genre id. This allows multiple, pipe delimited.</param>
     /// <param name="audioLanguages">Optional. If specified, results will be filtered based on audio language. This allows multiple, comma delimited values.</param>
     /// <param name="subtitleLanguages">Optional. If specified, results will be filtered based on subtitle language. This allows multiple, comma delimited values.</param>
+    /// <param name="ancestorIds">Optional. If specified, only items below any of these folders, at any depth: for narrowing a recursive listing of a library to some of what is in it, such as a few podcasts. With a parentId that is not a library, the server sets the ancestors from the parentId itself and these are not applied. This allows multiple, comma delimited.</param>
     /// <param name="enableTotalRecordCount">Optional. Enable the total record count.</param>
     /// <param name="enableImages">Optional, include image information in output.</param>
+    /// <param name="hasAudioDescription">Optional filter by items with an audio-described track.</param>
     /// <returns>A <see cref="QueryResult{BaseItemDto}"/> with the items.</returns>
     [HttpGet("Items")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -257,8 +259,10 @@ public class ItemsController : BaseJellyfinApiController
         [FromQuery, ModelBinder(typeof(CommaDelimitedCollectionModelBinder))] Guid[] genreIds,
         [FromQuery, ModelBinder(typeof(CommaDelimitedCollectionModelBinder))] string[] audioLanguages,
         [FromQuery, ModelBinder(typeof(CommaDelimitedCollectionModelBinder))] string[] subtitleLanguages,
+        [FromQuery, ModelBinder(typeof(CommaDelimitedCollectionModelBinder))] Guid[] ancestorIds,
         [FromQuery] bool enableTotalRecordCount = true,
-        [FromQuery] bool? enableImages = true)
+        [FromQuery] bool? enableImages = true,
+        [FromQuery] bool? hasAudioDescription = null)
     {
         var isApiKey = User.GetIsApiKey();
         // if api key is used (auth.IsApiKey == true), then `user` will be null throughout this method
@@ -415,6 +419,7 @@ public class ItemsController : BaseJellyfinApiController
             HasParentalRating = hasParentalRating,
             HasSpecialFeature = hasSpecialFeature,
             HasSubtitles = hasSubtitles,
+            HasAudioDescription = hasAudioDescription,
             HasThemeSong = hasThemeSong,
             HasThemeVideo = hasThemeVideo,
             HasTrailer = hasTrailer,
@@ -451,6 +456,7 @@ public class ItemsController : BaseJellyfinApiController
             MaxPremiereDate = maxPremiereDate?.ToUniversalTime(),
             AudioLanguages = audioLanguages,
             SubtitleLanguages = subtitleLanguages,
+            AncestorIds = ancestorIds,
             LinkedChildAncestorIds = linkedChildAncestorIds,
         };
 
@@ -475,6 +481,7 @@ public class ItemsController : BaseJellyfinApiController
 
         // for filter values that rely on media streams, we need to include alternative and linked versions
         if (query.HasSubtitles.HasValue
+            || query.HasAudioDescription.HasValue
             || query.SubtitleLanguages.Count > 0
             || query.AudioLanguages.Count > 0
             || query.Is3D.HasValue
@@ -717,6 +724,7 @@ public class ItemsController : BaseJellyfinApiController
     /// <param name="genreIds">Optional. If specified, results will be filtered based on genre id. This allows multiple, pipe delimited.</param>
     /// <param name="enableTotalRecordCount">Optional. Enable the total record count.</param>
     /// <param name="enableImages">Optional, include image information in output.</param>
+    /// <param name="hasAudioDescription">Optional filter by items with an audio-described track.</param>
     /// <returns>A <see cref="QueryResult{BaseItemDto}"/> with the items.</returns>
     [HttpGet("Users/{userId}/Items")]
     [Obsolete("Kept for backwards compatibility")]
@@ -807,7 +815,8 @@ public class ItemsController : BaseJellyfinApiController
         [FromQuery, ModelBinder(typeof(CommaDelimitedCollectionModelBinder))] Guid[] studioIds,
         [FromQuery, ModelBinder(typeof(CommaDelimitedCollectionModelBinder))] Guid[] genreIds,
         [FromQuery] bool enableTotalRecordCount = true,
-        [FromQuery] bool? enableImages = true)
+        [FromQuery] bool? enableImages = true,
+        [FromQuery] bool? hasAudioDescription = null)
         => await GetItems(
             userId,
             maxOfficialRating,
@@ -895,8 +904,10 @@ public class ItemsController : BaseJellyfinApiController
             genreIds,
             [],
             [],
+            [],
             enableTotalRecordCount,
-            enableImages).ConfigureAwait(false);
+            enableImages,
+            hasAudioDescription).ConfigureAwait(false);
 
     /// <summary>
     /// Gets items based on a query.

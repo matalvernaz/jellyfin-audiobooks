@@ -157,6 +157,23 @@ public class ServerConfiguration : BaseApplicationConfiguration
     public int MaxAudiobookResume { get; set; } = 5;
 
     /// <summary>
+    /// Gets or sets the seconds of a podcast episode that must be played before its place is kept.
+    /// </summary>
+    /// <value>The least played time in seconds.</value>
+    /// <remarks>
+    /// Episodes used to take the percentage rules written for films, so an hour-long
+    /// episode stopped in its third minute lost its place, and a four-minute one was
+    /// marked played the moment it started.
+    /// </remarks>
+    public int MinPodcastResumeSeconds { get; set; } = 30;
+
+    /// <summary>
+    /// Gets or sets the seconds left in a podcast episode at which it counts as played: stopping inside the outro finishes it, stopping earlier keeps the place.
+    /// </summary>
+    /// <value>The remaining time in seconds.</value>
+    public int MaxPodcastResumeSeconds { get; set; } = 60;
+
+    /// <summary>
     /// Gets or sets the threshold in minutes after a inactive session gets closed automatically.
     /// If set to 0 the check for inactive sessions gets disabled.
     /// </summary>

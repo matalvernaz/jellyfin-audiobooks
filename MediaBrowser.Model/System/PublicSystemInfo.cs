@@ -2,6 +2,8 @@
 #pragma warning disable CS1591
 
 using System;
+using System.Collections.Generic;
+using MediaBrowser.Model.Conversions;
 
 namespace MediaBrowser.Model.System
 {
@@ -51,5 +53,11 @@ namespace MediaBrowser.Model.System
         /// </remarks>
         /// <value>The startup completion status.</value>]
         public bool? StartupWizardCompleted { get; set; }
+
+        /// <summary>
+        /// Gets or sets the sizes of smaller copy this server makes for EchoFin's downloads (POST /EchoFin/Conversions);
+        /// null, and so left out, when it makes none.
+        /// </summary>
+        public IReadOnlyList<ConversionProfileInfo> EchoFinConversions { get; set; }
     }
 }

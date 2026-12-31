@@ -19,9 +19,14 @@ using Jellyfin.Server.Extensions;
 using Jellyfin.Server.HealthChecks;
 using Jellyfin.Server.Implementations.Extensions;
 using Jellyfin.Server.Implementations.Users;
+using MediaBrowser.Common.Configuration;
 using MediaBrowser.Common.Net;
 using MediaBrowser.Controller.Configuration;
 using MediaBrowser.Controller.Extensions;
+using MediaBrowser.Controller.Podcasts;
+using MediaBrowser.Providers.Conversions;
+using MediaBrowser.Providers.LibraryNotices;
+using MediaBrowser.Providers.Podcasts;
 using MediaBrowser.XbmcMetadata;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -116,6 +121,24 @@ namespace Jellyfin.Server
                 })
                 .ConfigurePrimaryHttpMessageHandler(eyeballsHttpClientHandlerDelegate);
 
+            // Every podcast fetch: a feed anyone may add names the addresses fetched,
+            // so this client connects only to public ones, checked as it connects.
+            services.AddHttpClient(NamedClient.Podcasts, c =>
+                {
+                    c.DefaultRequestHeaders.UserAgent.Add(productHeader);
+                    c.DefaultRequestHeaders.Accept.Add(acceptJsonHeader);
+                    c.DefaultRequestHeaders.Accept.Add(acceptXmlHeader);
+                    c.DefaultRequestHeaders.Accept.Add(acceptAnyHeader);
+                })
+                .ConfigurePrimaryHttpMessageHandler(_ => PodcastNetworkGuard.CreateHandler(
+                    () => _serverConfigurationManager.GetConfiguration<PodcastFetchConfiguration>(PodcastFetchConfigurationStore.Key).PrivateHostsAllowed ?? Array.Empty<string>()));
+
+            // New-episode notifications: Apple's push service. Its request logging is removed,
+            // because a request's address carries a device's push token (review 2026-10-29).
+            services.AddHttpClient(NamedClient.Apns, c => c.DefaultRequestHeaders.UserAgent.Add(productHeader))
+                .RemoveAllLoggers()
+                .ConfigurePrimaryHttpMessageHandler(defaultHttpClientHandlerDelegate);
+
             services.AddHttpClient(NamedClient.DirectIp, c =>
                 {
                     c.DefaultRequestHeaders.UserAgent.Add(productHeader);
@@ -157,6 +180,10 @@ namespace Jellyfin.Server
             services.AddHostedService<UserDataChangeNotifier>();
             services.AddHostedService<RecordingNotifier>();
             services.AddHostedService<DeviceAccessHost>();
+
+            // The same instance the API asks about switches (registered in ApplicationHost).
+            services.AddHostedService(provider => provider.GetRequiredService<LibraryNoticeService>());
+            services.AddHostedService(provider => provider.GetRequiredService<ConversionService>());
         }
 
         /// <summary>

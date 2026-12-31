@@ -1,9 +1,14 @@
+#pragma warning disable RS0030 // Do not use banned APIs
+#pragma warning disable CA1304 // Specify CultureInfo
+#pragma warning disable CA1311 // Specify a culture or use an invariant version
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using Jellyfin.Database.Implementations.Entities;
 using Jellyfin.Database.Implementations.MatchCriteria;
+using Microsoft.EntityFrameworkCore;
 
 namespace Jellyfin.Database.Implementations;
 
@@ -19,7 +24,47 @@ public static class DescendantQueryHelper
     /// Shared by the per-item and batched count paths so they cannot diverge.
     /// </summary>
     public static Expression<Func<BaseItemEntity, bool>> IsCountableLeaf { get; } =
-        b => !b.IsFolder && !b.IsVirtualItem;
+        b => !b.IsFolder && !b.IsVirtualItem && b.PrimaryVersionId == null;
+
+    /// <summary>
+    /// Gets the predicate identifying an audio-described track.
+    /// </summary>
+    /// <remarks>
+    /// The container has nowhere better to say it. Matroska carries a visual_impaired disposition,
+    /// MP4 has no per-track equivalent at all, and neither is stored here, so the title is the only
+    /// signal that exists for both -- and it is what the files actually carry: 1673 audio streams
+    /// titled "AD" on this server, plus the ones adtag writes as "Audio Description".
+    ///
+    /// The patterns render EchoFin's isAudioDescription, which is what decides whether the app opens
+    /// on a described track. A listing that disagreed would offer a film in the described category
+    /// and then play it undescribed. The client splits the title on any non-letter and looks for a
+    /// bare "ad"; SQL cannot tokenise, so the separators are substituted for spaces and the result
+    /// searched for " ad ". That is a strict subset of what the client matches -- a digit-separated
+    /// "AD2" is a token to the client and not to this -- so the failure direction is a described film
+    /// missing from the category, never an undescribed one listed in it. Checked against all 241
+    /// distinct audio titles on this server: the two agree on every one.
+    ///
+    /// The bare "%ad%" in front of the substitutions is there to decide the common row cheaply:
+    /// those ten replace() calls run per row and three times over, because the leaf filter, the
+    /// alternate-version lookup and the folder rollup each reference this, and almost no title
+    /// contains the letters at all. It was NOT measured to help. A described count is 0.50s with
+    /// it and was 0.53s without, against 0.13s for the indexed hasSubtitles beside it -- the cost
+    /// is the scan itself, not the substitutions, and no A/B here was clean enough to separate
+    /// them. Do not cite this as an optimisation.
+    /// </remarks>
+    public static Expression<Func<MediaStreamInfo, bool>> IsDescribedAudio { get; } =
+        ms => ms.StreamType == MediaStreamTypeEntity.Audio
+            && ms.Title != null
+            && (EF.Functions.Like(ms.Title.ToLower(), "%audio descri%")
+                || EF.Functions.Like(ms.Title.ToLower(), "%described%")
+                || EF.Functions.Like(ms.Title.ToLower(), "%narrat%")
+                || (EF.Functions.Like(ms.Title.ToLower(), "%ad%")
+                    && EF.Functions.Like(
+                        " " + ms.Title.ToLower()
+                            .Replace("-", " ").Replace("_", " ").Replace(".", " ").Replace(",", " ")
+                            .Replace("(", " ").Replace(")", " ").Replace("[", " ").Replace("]", " ")
+                            .Replace("/", " ").Replace(":", " ") + " ",
+                        "% ad %")));
 
     /// <summary>
     /// Gets the predicate identifying the items that stand on their own in a library. An alternate
@@ -252,12 +297,28 @@ public static class DescendantQueryHelper
             .Select(v => v.PrimaryVersionId!.Value);
     }
 
-    // The ids of the items whose own media matches. Kept to the stream and chapter tables so their
-    // covering indexes answer this outright: projecting the BaseItems navigation instead would add a
-    // primary-key lookup per stream row rather than one per matching item, and the leading key of both
-    // indexes leaves the ids already grouped, so the Distinct costs no sort.
-    private static IQueryable<Guid> MatchingMediaOwnerIds(JellyfinDbContext context, FolderMatchCriteria criteria)
-        => criteria is HasChapterImages
+    /// <summary>
+    /// Gets a queryable of the IDs of the items whose own media matches the criteria.
+    /// </summary>
+    /// <param name="context">Database context.</param>
+    /// <param name="criteria">The matching criteria to apply.</param>
+    /// <returns>Queryable of item IDs.</returns>
+    /// <remarks>
+    /// Kept to the stream and chapter tables so their covering indexes answer this outright:
+    /// projecting the BaseItems navigation instead would add a primary-key lookup per stream row
+    /// rather than one per matching item, and the leading key of both indexes leaves the ids already
+    /// grouped, so the Distinct costs no sort.
+    ///
+    /// A caller filtering leaves can use this instead of writing the criteria out again as an inline
+    /// predicate. HasSubtitles gets away with a second copy because it is one comparison; anything
+    /// longer drifts from the folder rollup the first time it is edited.
+    /// </remarks>
+    public static IQueryable<Guid> MatchingMediaOwnerIds(JellyfinDbContext context, FolderMatchCriteria criteria)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(criteria);
+
+        return criteria is HasChapterImages
             ? context.Chapters
                 .Where(c => c.ImagePath != null)
                 .Select(c => c.ItemId)
@@ -265,6 +326,7 @@ public static class DescendantQueryHelper
             : MatchingMediaStreams(context, criteria)
                 .Select(ms => ms.ItemId)
                 .Distinct();
+    }
 
     // The stream rows a criteria matches. One definition, so the owner projection and the alternate
     // projection cannot drift apart despite reading it from opposite ends.
@@ -273,6 +335,7 @@ public static class DescendantQueryHelper
         {
             HasSubtitles => context.MediaStreamInfos
                 .Where(ms => ms.StreamType == MediaStreamTypeEntity.Subtitle),
+            HasAudioDescription => context.MediaStreamInfos.Where(IsDescribedAudio),
             HasMediaStreamType m => GetMatchingMediaStreams(context, m),
             _ => throw new ArgumentOutOfRangeException(nameof(criteria), $"Unknown criteria type: {criteria.GetType().Name}")
         };

@@ -136,7 +136,7 @@ namespace MediaBrowser.Controller.Entities.Audio
             return base.GetBlockUnratedType();
         }
 
-        public SongInfo GetLookupInfo()
+        public virtual SongInfo GetLookupInfo()
         {
             var info = GetItemLookupInfo<SongInfo>();
 

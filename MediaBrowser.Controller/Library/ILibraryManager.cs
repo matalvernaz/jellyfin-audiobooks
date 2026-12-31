@@ -107,6 +107,16 @@ namespace MediaBrowser.Controller.Library
         Person? GetPerson(string name);
 
         /// <summary>
+        /// Gets the Person of each of a set of names in one read, where <see cref="GetPerson"/> reads one.
+        /// </summary>
+        /// <param name="names">The names of the people.</param>
+        /// <returns>
+        /// The people that exist, keyed by the name asked for, exactly as it was written. A name with no
+        /// Person is left out.
+        /// </returns>
+        IReadOnlyDictionary<string, Person> GetPeopleByNames(IReadOnlyCollection<string> names);
+
+        /// <summary>
         /// Gets a Person, creating and persisting it if no item exists for the name yet.
         /// </summary>
         /// <param name="name">The name of the person.</param>

@@ -20,6 +20,7 @@ using MediaBrowser.Model.Dto;
 using MediaBrowser.Model.Entities;
 using MediaBrowser.Model.Extensions;
 using MediaBrowser.Model.MediaInfo;
+using MediaBrowser.Providers.Podcasts;
 using Microsoft.Extensions.Logging;
 using static Jellyfin.Extensions.StringExtensions;
 
@@ -30,7 +31,22 @@ namespace MediaBrowser.Providers.MediaInfo
     /// </summary>
     public class AudioFileProber
     {
+        /// <summary>
+        /// The earliest year a tag's date or year is believed; below it the tag is an editor's empty value.
+        /// </summary>
+        private const int EarliestPlausibleTagYear = 1000;
+
         private const char InternalValueSeparator = '\u001F';
+
+        /// <summary>
+        /// The fewest words an untimed lyrics tag can hold and still be a transcript rather than notes.
+        /// </summary>
+        /// <remarks>
+        /// Four hundred words is under three minutes of speech. The longest show
+        /// notes found on this server ran to about 250; the shortest transcript
+        /// of a real episode would be several thousand.
+        /// </remarks>
+        private const int FewestTranscriptWords = 400;
 
         private readonly IMediaEncoder _mediaEncoder;
         private readonly ILibraryManager _libraryManager;
@@ -138,7 +154,17 @@ namespace MediaBrowser.Providers.MediaInfo
             audio.Container = mediaInfo.Container;
             audio.TotalBitrate = mediaInfo.Bitrate;
 
-            audio.RunTimeTicks = mediaInfo.RunTimeTicks;
+            // A stacked book's length is the sum of its parts, and
+            // AudioBookAggregate below is what computes it. Writing part one's
+            // length here and correcting it there only works when the
+            // correction comes: a part that will not probe makes the aggregate
+            // decline to restate a total it cannot compute, and part one's
+            // length was then left standing as the whole book's. Thirty minutes
+            // became ten, and UserDataManager marks a book played against it.
+            if (audio is not AudioBook { IsStacked: true })
+            {
+                audio.RunTimeTicks = mediaInfo.RunTimeTicks;
+            }
 
             // Add external lyrics first to prevent the lrc file get overwritten on first scan
             var mediaStreams = new List<MediaStream>(mediaInfo.MediaStreams);
@@ -158,7 +184,20 @@ namespace MediaBrowser.Providers.MediaInfo
 
             _mediaStreamRepository.SaveMediaStreams(audio.Id, mediaStreams, cancellationToken);
 
-            if (audio is AudioBook && mediaInfo.Chapters is { Length: > 0 })
+            if (audio is AudioBook { IsStacked: true } stackedBook)
+            {
+                // Sets RunTimeTicks to the whole book rather than part one, and
+                // lays every part's chapters onto one timeline.
+                var chapters = await AudioBookAggregate
+                    .AggregateAsync(stackedBook, mediaInfo, _libraryManager, _chapterManager, _mediaEncoder, _logger, cancellationToken)
+                    .ConfigureAwait(false);
+                if (chapters.Count > 0 && (!audio.IsLocked || _chapterManager.GetChapters(audio.Id).Count == 0))
+                {
+                    _chapterManager.SaveChapters(audio, chapters);
+                }
+            }
+            else if (audio is AudioBook && mediaInfo.Chapters is { Length: > 0 }
+                && (!audio.IsLocked || _chapterManager.GetChapters(audio.Id).Count == 0))
             {
                 _chapterManager.SaveChapters(audio, mediaInfo.Chapters);
             }
@@ -253,7 +292,8 @@ namespace MediaBrowser.Providers.MediaInfo
                     var authorSource = albumArtists.Length > 0 ? albumArtists : performers;
                     var authorNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-                    foreach (var author in authorSource)
+                    // One tag value can pack several people; see SplitNames.
+                    foreach (var author in authorSource.SelectMany(AudioBookTagParser.SplitNames))
                     {
                         if (!string.IsNullOrWhiteSpace(author))
                         {
@@ -266,24 +306,66 @@ namespace MediaBrowser.Providers.MediaInfo
                         }
                     }
 
-                    // Composer tag = Narrator (Audiobookshelf and other tools use Composer for narrator)
-                    if (!string.IsNullOrWhiteSpace(trackComposer))
+                    TryGetFirstSanitizedAdditionalField(
+                        track, out var narratorTag, "NARRATOR", "READER");
+                    string[] narratorNames = !string.IsNullOrWhiteSpace(narratorTag)
+                        ? narratorTag.Split(InternalValueSeparator)
+                        : string.IsNullOrWhiteSpace(trackComposer)
+                            ? []
+                            : trackComposer.Split(InternalValueSeparator);
+                    if (libraryOptions.UseCustomTagDelimiters)
                     {
-                        foreach (var composer in trackComposer.Split(InternalValueSeparator))
+                        narratorNames = narratorNames
+                            .SelectMany(n => SplitWithCustomDelimiter(
+                                n,
+                                libraryOptions.GetCustomTagDelimiters(),
+                                libraryOptions.DelimiterWhitelist))
+                            .ToArray();
+                    }
+
+                    foreach (var narrator in narratorNames.SelectMany(AudioBookTagParser.SplitNames).Distinct(StringComparer.OrdinalIgnoreCase))
+                    {
+                        if (!string.IsNullOrWhiteSpace(narrator))
                         {
-                            if (!string.IsNullOrWhiteSpace(composer))
+                            PeopleHelper.AddPerson(people, new PersonInfo
                             {
-                                PeopleHelper.AddPerson(people, new PersonInfo
-                                {
-                                    Name = composer.Trim(),
-                                    Type = PersonKind.Narrator
-                                });
-                            }
+                                Name = narrator,
+                                Type = PersonKind.Narrator
+                            });
                         }
                     }
 
-                    // Any performers not already listed as authors get added as cast
-                    foreach (var performer in performers)
+                    TryGetFirstSanitizedAdditionalField(
+                        track, out var illustratorTag, "ILLUSTRATOR");
+                    var illustratorNames = string.IsNullOrWhiteSpace(illustratorTag)
+                        ? []
+                        : illustratorTag.Split(InternalValueSeparator);
+                    if (libraryOptions.UseCustomTagDelimiters)
+                    {
+                        illustratorNames = illustratorNames
+                            .SelectMany(i => SplitWithCustomDelimiter(
+                                i,
+                                libraryOptions.GetCustomTagDelimiters(),
+                                libraryOptions.DelimiterWhitelist))
+                            .ToArray();
+                    }
+
+                    foreach (var illustrator in illustratorNames.Trimmed().Distinct(StringComparer.OrdinalIgnoreCase))
+                    {
+                        if (!string.IsNullOrWhiteSpace(illustrator))
+                        {
+                            PeopleHelper.AddPerson(people, new PersonInfo
+                            {
+                                Name = illustrator,
+                                Type = PersonKind.Illustrator
+                            });
+                        }
+                    }
+
+                    // Any performers not already listed as authors get added as cast.
+                    // Split the same way, or a packed artist tag no longer matches
+                    // the authors it was split into and comes back as one actor.
+                    foreach (var performer in performers.SelectMany(AudioBookTagParser.SplitNames))
                     {
                         if (!string.IsNullOrWhiteSpace(performer) && !authorNames.Contains(performer.Trim()))
                         {
@@ -367,7 +449,34 @@ namespace MediaBrowser.Providers.MediaInfo
                 }
             }
 
-            if (!audio.LockedFields.Contains(MetadataField.Name) && !string.IsNullOrEmpty(trackTitle))
+            // A book's title tag often names the file rather than the book --
+            // "Part 01", or a catalogue code -- and the book's name sits in the
+            // album tag. Only the book itself: a part is named for what it is,
+            // and the parts list would otherwise read as the book's name
+            // repeated.
+            if (audio is AudioBook book && book.OwnerId.IsEmpty())
+            {
+                trackTitle = AudioBookTagParser.ChooseTitle(trackTitle, trackAlbum, audio.Path, !audio.IsInMixedFolder);
+            }
+
+            // A podcast episode's title tag is often the show's name stamped on
+            // every file. The file's own name is the title then.
+            if (audio is PodcastEpisode titledEpisode)
+            {
+                trackTitle = PodcastEpisodeName.ChooseTitle(trackTitle, titledEpisode.PodcastEntity?.Name, trackAlbum, audio.Path);
+            }
+
+            // An episode its feed has already named keeps the feed's title, date
+            // and numbers through a re-probe: the file is the same file, and its
+            // tags did not get better. A stored transcript is what re-probes an
+            // episode, and the tag title took the feed's back (rehearsal
+            // 2026-09-30). A refresh that replaces all metadata runs the feed
+            // provider again after this, so it may take the tags first.
+            var feedNamed = audio is PodcastEpisode matchedEpisode
+                && matchedEpisode.HasProviderId(PodcastEpisodeFeedProvider.EpisodeProviderKey)
+                && !options.ReplaceAllMetadata;
+
+            if (!feedNamed && !audio.LockedFields.Contains(MetadataField.Name) && !string.IsNullOrEmpty(trackTitle))
             {
                 audio.Name = trackTitle;
             }
@@ -375,28 +484,45 @@ namespace MediaBrowser.Providers.MediaInfo
             if (options.ReplaceAllMetadata)
             {
                 audio.Album = trackAlbum;
-                audio.IndexNumber = trackTrackNumber;
-                audio.ParentIndexNumber = trackDiscNumber;
+                if (audio is not AudioBook)
+                {
+                    audio.IndexNumber = trackTrackNumber;
+                    audio.ParentIndexNumber = trackDiscNumber;
+                }
             }
             else
             {
                 audio.Album ??= trackAlbum;
-                audio.IndexNumber ??= trackTrackNumber;
-                audio.ParentIndexNumber ??= trackDiscNumber;
+                if (audio is not AudioBook)
+                {
+                    audio.IndexNumber ??= trackTrackNumber;
+                    audio.ParentIndexNumber ??= trackDiscNumber;
+                }
             }
 
-            if (track.Date.HasValue)
+            // A podcast episode no feed has named takes its day from its tag or
+            // its file name and from nowhere else, so the tag decides it outright
+            // here: a tag holding only a year gives no day at all. ATL reads
+            // "2019" as 1 January 2019, and a show's extras then sat among its
+            // episodes as though they had come out on New Year's Day (2026-10-05).
+            var podcastDated = !feedNamed && audio is PodcastEpisode && !audio.IsLocked;
+            if (podcastDated)
             {
+                audio.PremiereDate = PodcastEpisodeTagDate(track.Date, track.Year);
+            }
+            else if (!feedNamed && track.Date is { Year: >= EarliestPlausibleTagYear })
+            {
+                // A date in the year 1 is a tag editor's empty value, not a date.
                 audio.PremiereDate = track.Date;
             }
 
-            if (trackYear.HasValue)
+            if (!feedNamed && trackYear is >= EarliestPlausibleTagYear)
             {
                 var year = trackYear.Value;
                 audio.ProductionYear = year;
 
                 // ATL library handles such fallback this with its own internal logic, but we also need to handle it here for the ffprobe fallbacks.
-                if (!audio.PremiereDate.HasValue)
+                if (!audio.PremiereDate.HasValue && !podcastDated)
                 {
                     try
                     {
@@ -407,6 +533,11 @@ namespace MediaBrowser.Providers.MediaInfo
                         _logger.LogError(ex, "Error parsing YEAR tag in {File}. '{TagValue}' is an invalid year", audio.Path, trackYear);
                     }
                 }
+            }
+
+            if (!feedNamed && audio is PodcastEpisode numberedEpisode)
+            {
+                ApplyPodcastNumbering(numberedEpisode);
             }
 
             if (!audio.LockedFields.Contains(MetadataField.Genres))
@@ -426,21 +557,26 @@ namespace MediaBrowser.Providers.MediaInfo
                 }
             }
 
-            // Audiobook-specific metadata: Overview, Publisher, Series
+            // Audiobook-specific metadata. Ordinary music track/disc numbers
+            // stay out of this block: IndexNumber is the book's series order.
             if (audio is AudioBook audioBook)
             {
                 if (!audio.LockedFields.Contains(MetadataField.Overview))
                 {
+                    var trackLongDescription = GetSanitizedStringTag(
+                        track.LongDescription, audio.Path);
                     var trackDescription = GetSanitizedStringTag(track.Description, audio.Path);
                     var trackComment = GetSanitizedStringTag(track.Comment, audio.Path);
-                    var overview = !string.IsNullOrWhiteSpace(trackDescription) ? trackDescription : trackComment;
+                    var overview = !string.IsNullOrWhiteSpace(trackLongDescription)
+                        ? trackLongDescription
+                        : !string.IsNullOrWhiteSpace(trackDescription)
+                            ? trackDescription
+                            : trackComment;
 
-                    if (!string.IsNullOrWhiteSpace(overview))
+                    if (!string.IsNullOrWhiteSpace(overview)
+                        && (options.ReplaceAllMetadata || string.IsNullOrEmpty(audio.Overview)))
                     {
-                        if (options.ReplaceAllMetadata || string.IsNullOrEmpty(audio.Overview))
-                        {
-                            audio.Overview = overview;
-                        }
+                        audio.Overview = overview;
                     }
                 }
 
@@ -450,6 +586,87 @@ namespace MediaBrowser.Providers.MediaInfo
                     && (options.ReplaceAllMetadata || audio.Studios is null || audio.Studios.Length == 0))
                 {
                     audio.SetStudios(new[] { trackPublisher! });
+                }
+
+                TryGetFirstSanitizedAdditionalField(
+                    track, out var subtitle, "SUBTITLE");
+                if (!string.IsNullOrWhiteSpace(subtitle)
+                    && (options.ReplaceAllMetadata || string.IsNullOrWhiteSpace(audio.Tagline)))
+                {
+                    audio.Tagline = subtitle.Trim();
+                }
+
+                var trackLanguage = GetSanitizedStringTag(track.Language, audio.Path);
+                if (!string.IsNullOrWhiteSpace(trackLanguage)
+                    && (options.ReplaceAllMetadata || string.IsNullOrWhiteSpace(audio.OriginalLanguage)))
+                {
+                    audio.OriginalLanguage = trackLanguage
+                        .Split(InternalValueSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                        .FirstOrDefault();
+                }
+
+                var taggedSeriesName = GetSanitizedStringTag(track.SeriesTitle, audio.Path);
+                if (string.IsNullOrWhiteSpace(taggedSeriesName))
+                {
+                    TryGetFirstSanitizedAdditionalField(
+                        track, out taggedSeriesName, "SERIES", "MVNM");
+                }
+
+                // A malformed atom table makes ATL yield no fields at all, so a
+                // series the file plainly states is only reachable through ffprobe.
+                if (string.IsNullOrWhiteSpace(taggedSeriesName))
+                {
+                    taggedSeriesName = GetSanitizedStringTag(mediaInfo.SeriesName, audio.Path);
+                }
+
+                var taggedSeriesPart = GetSanitizedStringTag(track.SeriesPart, audio.Path);
+                if (string.IsNullOrWhiteSpace(taggedSeriesPart))
+                {
+                    TryGetFirstSanitizedAdditionalField(
+                        track, out taggedSeriesPart, "SERIES-PART", "MVIN");
+                }
+
+                if (string.IsNullOrWhiteSpace(taggedSeriesPart))
+                {
+                    taggedSeriesPart = GetSanitizedStringTag(mediaInfo.SeriesPart, audio.Path);
+                }
+
+                var hasExplicitSeriesName = !string.IsNullOrWhiteSpace(taggedSeriesName);
+                var hasExplicitSeriesPart = !string.IsNullOrWhiteSpace(taggedSeriesPart);
+                var series = AudioBookTagParser.ParseSeries(
+                    taggedSeriesName,
+                    taggedSeriesPart,
+                    GetSanitizedStringTag(track.Group, audio.Path));
+                if (!string.IsNullOrWhiteSpace(series.Name)
+                    && (string.IsNullOrWhiteSpace(audioBook.SeriesName)
+                        || (hasExplicitSeriesName && options.ReplaceAllMetadata)))
+                {
+                    audioBook.SeriesName = series.Name;
+                    audioBook.SeriesPresentationUniqueKey = series.Name;
+                }
+
+                if (series.Index.HasValue
+                    && (!audioBook.IndexNumber.HasValue
+                        || (hasExplicitSeriesPart && options.ReplaceAllMetadata)))
+                {
+                    audioBook.IndexNumber = series.Index;
+                }
+
+                TryGetFirstSanitizedAdditionalField(
+                    track, out var audibleId, "AUDIBLE_ASIN", "ASIN");
+                if (!string.IsNullOrWhiteSpace(audibleId)
+                    && (options.ReplaceAllMetadata
+                        || string.IsNullOrWhiteSpace(audio.GetProviderId("Audible"))))
+                {
+                    audio.SetProviderId("Audible", audibleId.Trim());
+                }
+
+                TryGetFirstSanitizedAdditionalField(track, out var isbn, "ISBN");
+                if (!string.IsNullOrWhiteSpace(isbn)
+                    && (options.ReplaceAllMetadata
+                        || string.IsNullOrWhiteSpace(audio.GetProviderId("ISBN"))))
+                {
+                    audio.SetProviderId("ISBN", isbn.Trim());
                 }
             }
 
@@ -567,9 +784,131 @@ namespace MediaBrowser.Providers.MediaInfo
             var candidateUnsynchronizedLyric = supportedLyrics.FirstOrDefault(l => l.Format is LyricsInfo.LyricsFormat.UNSYNCHRONIZED or LyricsInfo.LyricsFormat.OTHER && l.UnsynchronizedLyrics is not null);
             var lyrics = candidateSynchronizedLyric is not null ? candidateSynchronizedLyric.FormatSynch() : candidateUnsynchronizedLyric?.UnsynchronizedLyrics;
             if (!string.IsNullOrWhiteSpace(lyrics)
-                && (tryExtractEmbeddedLyrics || options.ReplaceAllMetadata))
+                && (tryExtractEmbeddedLyrics || options.ReplaceAllMetadata)
+                && !(audio is PodcastEpisode && LooksLikeShowNotes(lyrics)))
             {
                 await _lyricManager.SaveLyricAsync(audio, "lrc", lyrics).ConfigureAwait(false);
+            }
+        }
+
+        /// <summary>
+        /// The day a podcast episode's tag says it came out, or null where it gives no day.
+        /// </summary>
+        /// <param name="tagDate">The tag's date as ATL read it.</param>
+        /// <param name="tagYear">The tag's year as ATL read it.</param>
+        /// <returns>The date, or null for no date, a year alone, or a tag editor's empty value in the year 1.</returns>
+        /// <remarks>
+        /// ATL reads a tag holding only a year as midnight on 1 January of it, and
+        /// <c>Track</c> does not say which it was (the per-format readers do, and
+        /// are not reachable from it). So midnight on 1 January of the tag's own
+        /// year is taken for a bare year. A file genuinely tagged with that instant
+        /// loses its day and keeps its year, which is the cheaper mistake.
+        /// </remarks>
+        internal static DateTime? PodcastEpisodeTagDate(DateTime? tagDate, int? tagYear)
+        {
+            if (tagDate is not { Year: >= EarliestPlausibleTagYear } date)
+            {
+                return null;
+            }
+
+            var bareYear = date.Month == 1 && date.Day == 1 && date.TimeOfDay == TimeSpan.Zero
+                && (tagYear is null or 0 || tagYear == date.Year);
+            return bareYear ? null : date;
+        }
+
+        /// <summary>
+        /// Whether a podcast file's lyrics tag holds its show notes rather than words to follow.
+        /// </summary>
+        /// <param name="lyrics">The tag's text.</param>
+        /// <returns>True for show notes.</returns>
+        /// <remarks>
+        /// Publishers' encoders copy the episode description into the lyrics
+        /// tag, HTML and all; 80 of the 226 lyric files on this server were
+        /// that, and 55 more were the same notes as plain text with a cast
+        /// list, enough lines to pass for a transcript and nowhere near enough
+        /// words. Served as lyrics they read as one line of markup, and they
+        /// stand in the way of the transcript the feed may offer. A transcript
+        /// is timed, or it is many hundreds of words of plain text; notes are a
+        /// few paragraphs, often marked up, and short.
+        /// </remarks>
+        internal static bool LooksLikeShowNotes(string lyrics)
+        {
+            var text = lyrics.Trim();
+            if (text.StartsWith('<'))
+            {
+                return true;
+            }
+
+            if (text.Contains("<p>", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("<br", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("<a ", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            var lines = text.Split('\n').Where(line => !string.IsNullOrWhiteSpace(line)).ToList();
+            if (lines.Any(IsTimedLine))
+            {
+                return false;
+            }
+
+            if (lines.Count < 8)
+            {
+                return true;
+            }
+
+            var words = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
+            return words < FewestTranscriptWords;
+        }
+
+        private static bool IsTimedLine(string line)
+        {
+            // An LRC time stamp: [mm:ss.xx] or [mm:ss] at the start of the line.
+            var trimmed = line.TrimStart();
+            return trimmed.Length >= 6
+                && trimmed[0] == '['
+                && char.IsDigit(trimmed[1])
+                && char.IsDigit(trimmed[2])
+                && trimmed[3] == ':'
+                && char.IsDigit(trimmed[4])
+                && char.IsDigit(trimmed[5]);
+        }
+
+        /// <summary>
+        /// Numbers and dates a podcast episode from its file name, which outranks its tags.
+        /// </summary>
+        /// <param name="episode">The episode, already given what its tags said.</param>
+        /// <remarks>
+        /// The tags in podcast files are whatever the publisher's encoder left:
+        /// "track 1" on every bonus file, a bare year, no season. The name the file
+        /// was given is the order the person who filed it meant, so a number or a
+        /// date found there replaces the tag's, and a season folder ("Album 67",
+        /// "Series 2") names the season when the file does not. What the feed says
+        /// later replaces both; see <see cref="PodcastEpisodeFeedProvider"/>.
+        /// </remarks>
+        private static void ApplyPodcastNumbering(PodcastEpisode episode)
+        {
+            var folder = System.IO.Path.GetDirectoryName(episode.Path);
+            var podcast = episode.PodcastEntity;
+            var folderName = podcast is not null && folder is not null && !string.Equals(folder, podcast.Path, StringComparison.Ordinal)
+                ? System.IO.Path.GetFileName(folder)
+                : null;
+
+            var numbering = PodcastEpisodeName.ParseFile(episode.Path, folderName);
+            if (numbering.Episode.HasValue)
+            {
+                episode.IndexNumber = numbering.Episode;
+            }
+
+            if (numbering.Season.HasValue)
+            {
+                episode.ParentIndexNumber = numbering.Season;
+            }
+
+            if (numbering.Date.HasValue)
+            {
+                episode.PremiereDate = numbering.Date;
+                episode.ProductionYear = numbering.Date.Value.Year;
             }
         }
 
@@ -650,6 +989,24 @@ namespace MediaBrowser.Providers.MediaInfo
             return hasField;
         }
 
+        private bool TryGetFirstSanitizedAdditionalField(
+            Track track,
+            out string? value,
+            params string[] fields)
+        {
+            foreach (var field in fields)
+            {
+                if (TryGetSanitizedAdditionalFields(track, field, out value)
+                    && !string.IsNullOrWhiteSpace(value))
+                {
+                    return true;
+                }
+            }
+
+            value = null;
+            return false;
+        }
+
         private bool TryGetSanitizedUFIDFields(Track track, out string? owner, out string? identifier)
         {
             var hasField = TryGetAdditionalFieldWithFallback(track, "UFID", out string? value);
@@ -695,6 +1052,19 @@ namespace MediaBrowser.Providers.MediaInfo
             if (track.AdditionalFields.TryGetValue(fallbackKey, out value))
             {
                 return true;
+            }
+
+            // Tag containers do not agree on key casing. ATL preserves custom
+            // keys, so a lowercase NARRATOR or ISBN must not disappear merely
+            // because another format surfaced it in uppercase.
+            foreach (var field in track.AdditionalFields)
+            {
+                if (string.Equals(field.Key, key, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(field.Key, fallbackKey, StringComparison.OrdinalIgnoreCase))
+                {
+                    value = field.Value;
+                    return true;
+                }
             }
 
             value = null;

@@ -113,6 +113,7 @@ namespace Emby.Server.Implementations.Library.Resolvers.Audio
                 MediaBrowser.Controller.Entities.Audio.Audio item = null;
 
                 var isMusicCollectionType = collectionType == CollectionType.music;
+                var isPodcastsCollectionType = collectionType == CollectionType.podcasts;
 
                 // Use regular audio type for mixed libraries, owned items and music
                 if (isMixedCollectionType ||
@@ -124,6 +125,15 @@ namespace Emby.Server.Implementations.Library.Resolvers.Audio
                 else if (isBooksCollectionType)
                 {
                     item = new AudioBook();
+                }
+                else if (isPodcastsCollectionType)
+                {
+                    // Every audio file anywhere under a podcasts library is an
+                    // episode, however deep the podcast files it: a season
+                    // folder or an "Album 03" folder is still that podcast.
+                    // Without this arm the file fell through with a null item
+                    // and vanished from the library without a log line.
+                    item = new MediaBrowser.Controller.Entities.Audio.PodcastEpisode();
                 }
 
                 if (item is not null)
@@ -167,6 +177,16 @@ namespace Emby.Server.Implementations.Library.Resolvers.Audio
                 {
                     leftOver.Add(child);
                 }
+                else if (Path.GetExtension(child.Name.AsSpan()).Equals(".cue", StringComparison.OrdinalIgnoreCase))
+                {
+                    // A cue sheet names a rip's track layout; it is not audio.
+                    // NamingOptions lists .cue as an audio extension, and the
+                    // single-file Resolve path above already drops it — but this
+                    // path fed it to the list resolver, where a cue named
+                    // differently from its recording became a zero-length
+                    // phantom book beside the real one.
+                    leftOver.Add(child);
+                }
                 else
                 {
                     files.Add(child);
@@ -186,19 +206,67 @@ namespace Emby.Server.Implementations.Library.Resolvers.Audio
 
             foreach (var resolvedItem in resolverResult)
             {
-                if (resolvedItem.Files.Count > 1)
-                {
-                    // For now, until we sort out naming for multi-part books
-                    continue;
-                }
-
-                // Until multi-part books are handled letting files stack hides them from browsing in the client
-                if (resolvedItem.Files.Count == 0 || resolvedItem.Extras.Count > 0 || resolvedItem.AlternateVersions.Count > 0)
+                // A book split across files is one book. Upstream discards these
+                // groups because jellyfin-web cannot build a play queue from its
+                // book list view; that constraint does not apply here.
+                if (resolvedItem.Files.Count == 0 && resolvedItem.Extras.Count == 0 && resolvedItem.AlternateVersions.Count == 0)
                 {
                     continue;
                 }
 
-                var firstMedia = resolvedItem.Files[0];
+                IReadOnlyList<AudioBookFileInfo> orderedFiles;
+                if (resolvedItem.Extras.Count > 0 || resolvedItem.AlternateVersions.Count > 0)
+                {
+                    // The naming layer files what it cannot number as an extra
+                    // or an alternate version of the one file it keeps. In a
+                    // books library that reading is almost always wrong: "Good
+                    // Omens - 01 - 10" through "- 10 - 10" carry no part number
+                    // it recognises, and "WINDSWEPT01P01" through "P07" all
+                    // read as part 1 because of the "pt" inside "SWEPT". Either
+                    // way the folder is one book and every file is a part of it.
+                    // Files that share a name and differ only by container are
+                    // real alternates and are left alone, as is any folder whose
+                    // names do not agree on a shape. The parsed numbers are the
+                    // very thing that went wrong here, so the name decides the order.
+                    var everyFile = resolvedItem.Files
+                        .Concat(resolvedItem.AlternateVersions)
+                        .Concat(resolvedItem.Extras)
+                        .ToList();
+                    if (everyFile.Count < 2
+                        || !AudioBookGrouping.HaveDistinctNames(everyFile)
+                        || !AudioBookGrouping.IsOneBook(everyFile))
+                    {
+                        continue;
+                    }
+
+                    orderedFiles = AudioBookGrouping.OrderByName(everyFile);
+                }
+                else
+                {
+                    orderedFiles = AudioBookPartOrder.Sort(resolvedItem.Files);
+                }
+
+                // A folder of numbered files is not always one book — a series
+                // lives in one too, and grouping that hides every volume but the
+                // first. When the evidence does not say one book, each file is
+                // its own, which is what this resolver did before.
+                if (!AudioBookGrouping.IsOneBook(orderedFiles))
+                {
+                    foreach (var file in orderedFiles)
+                    {
+                        result.Items.Add(new AudioBook
+                        {
+                            Path = file.Path,
+                            IsInMixedFolder = isInMixedFolder,
+                            ProductionYear = resolvedItem.Year,
+                            Name = Path.GetFileNameWithoutExtension(file.Path)
+                        });
+                    }
+
+                    continue;
+                }
+
+                var firstMedia = orderedFiles[0];
 
                 var libraryItem = new AudioBook
                 {
@@ -208,8 +276,7 @@ namespace Emby.Server.Implementations.Library.Resolvers.Audio
                     Name = parseName ?
                         resolvedItem.Name :
                         Path.GetFileNameWithoutExtension(firstMedia.Path),
-                    // AdditionalParts = resolvedItem.Files.Skip(1).Select(i => i.Path).ToArray(),
-                    // LocalAlternateVersions = resolvedItem.AlternateVersions.Select(i => i.Path).ToArray()
+                    AdditionalParts = orderedFiles.Skip(1).Select(i => i.Path).ToArray()
                 };
 
                 result.Items.Add(libraryItem);

@@ -50,6 +50,8 @@ public class ItemTypeLookup : IItemTypeLookup
         { BaseItemKind.PhotoAlbum, typeof(PhotoAlbum).FullName! },
         { BaseItemKind.Playlist, typeof(Playlist).FullName! },
         { BaseItemKind.PlaylistsFolder, typeof(PlaylistsFolder).FullName! },
+        { BaseItemKind.Podcast, typeof(Podcast).FullName! },
+        { BaseItemKind.PodcastEpisode, typeof(PodcastEpisode).FullName! },
         { BaseItemKind.Season, typeof(Season).FullName! },
         { BaseItemKind.Series, typeof(Series).FullName! },
         { BaseItemKind.Studio, typeof(Studio).FullName! },

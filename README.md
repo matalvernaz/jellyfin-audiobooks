@@ -1,3 +1,28 @@
+# Jellyfin, with audiobooks and podcasts
+
+An experimental fork of the [Jellyfin](https://github.com/jellyfin/jellyfin) server. It is not made or supported by the Jellyfin project. Please report anything wrong with it [here](https://github.com/matalvernaz/jellyfin-audiobooks/issues), not to them.
+
+It follows Jellyfin's 12.x releases and has been changed from them since August 2026. What it adds:
+
+- **Audiobooks as whole books.** A folder of files is one book, with one place kept across all its parts. Titles, authors, series and chapter names come from Audible's catalogue when a match is certain.
+- **Podcasts.** Follow a feed, choose what it downloads, and have episodes sorted into folders. Shows can be imported from another podcast app.
+- **Audio description.** Films and shows that have a described track can be listed.
+- **Smaller copies.** A phone can ask for a smaller version of a film or an episode to download. Off until it is set up.
+- **Notices of what is new.** These go to phones through Apple's push service, and only to the EchoFin app.
+- **Fixes**, among them interrupted downloads that carry on where they stopped, and a faster Continue Watching list.
+
+The web pages are Jellyfin's own and know nothing about most of this. The features are used through apps that ask for them, such as EchoFin on iOS and [Nextup](https://github.com/matalvernaz/nextup).
+
+## Before you try it
+
+- **Back up Jellyfin's config folder first**, with Jellyfin stopped. Going back to the ordinary Jellyfin afterwards has not been tested.
+- There is no ready-made image or download. You build it yourself, the way Jellyfin's own instructions below describe.
+- It is one household's server, kept up in spare time. Security fixes from Jellyfin arrive here later than they do there.
+
+The licence is Jellyfin's, GPL 2.0. Everything below this line is Jellyfin's own readme.
+
+---
+
 <h1 align="center">Jellyfin</h1>
 <h3 align="center">The Free Software Media System</h3>
 

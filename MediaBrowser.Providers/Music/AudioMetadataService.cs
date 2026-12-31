@@ -56,6 +56,17 @@ public class AudioMetadataService : MetadataService<Audio, SongInfo>
     }
 
     /// <inheritdoc />
+    /// <remarks>
+    /// A podcast episode's feed provider takes what the probe read off the file
+    /// (its name, its number, its year) as the fallback for anything the feed
+    /// leaves unsaid, so the lookup has to be taken after the probe.
+    /// </remarks>
+    protected override SongInfo UpdateLookupInfo(Audio item, SongInfo id, MetadataRefreshOptions options)
+    {
+        return item is PodcastEpisode ? item.GetLookupInfo() : id;
+    }
+
+    /// <inheritdoc />
     protected override void MergeData(MetadataResult<Audio> source, MetadataResult<Audio> target, MetadataField[] lockedFields, bool replaceData, bool mergeMetadataSettings)
     {
         base.MergeData(source, target, lockedFields, replaceData, mergeMetadataSettings);

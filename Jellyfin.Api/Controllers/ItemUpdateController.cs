@@ -286,6 +286,16 @@ public class ItemUpdateController : BaseJellyfinApiController
         if (request.SeriesName is not null && item is IHasSeries hasSeries)
         {
             hasSeries.SeriesName = request.SeriesName;
+
+            // An audiobook has no series item to derive a key from: its key IS
+            // the series name, exactly as AudioFileProber and the Audnexus
+            // provider write it. Without this an edit changes the visible name
+            // while /AudioBooks/{id}/Series keeps grouping by the old key.
+            if (item is AudioBook audioBook)
+            {
+                audioBook.SeriesPresentationUniqueKey =
+                    string.IsNullOrWhiteSpace(request.SeriesName) ? null : request.SeriesName;
+            }
         }
 
         item.EndDate = request.EndDate.HasValue ? NormalizeDateTime(request.EndDate.Value) : null;

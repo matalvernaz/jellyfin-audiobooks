@@ -57,6 +57,11 @@ namespace MediaBrowser.Controller.Entities
         // Children caches the resolved items, _childrenIds the ids they were loaded from. Clearing
         // only the former sends the next read back through LoadChildren, which replays the stale
         // id list, so a caller invalidating this folder has to drop both.
+        //
+        // JsonIgnore again, because an override does not inherit the base property's attribute:
+        // without it the root folder is saved with every library folder serialised inside it,
+        // and the next read of the root (a restart, or adding or removing a library) throws,
+        // since a list of the abstract BaseItem cannot be deserialised.
         [JsonIgnore]
         public override IEnumerable<BaseItem> Children
         {

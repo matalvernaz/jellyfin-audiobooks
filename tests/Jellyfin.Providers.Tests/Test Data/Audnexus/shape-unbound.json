@@ -1,0 +1,351 @@
+{
+ "book": "Unbound",
+ "asin": "B00Q78QR92",
+ "measuredAt": "2026-10-08 live DB (research copy)",
+ "runTimeTicks": 421079839995,
+ "firstFile": "/media/books/Jim C. Hines/Magic ex Libris/Unbound/Unbound-01.mp3",
+ "chapterStartsTicks": [
+  0,
+  3130000000,
+  24384200000,
+  25587120000,
+  51981760000,
+  53916560000,
+  73836960000,
+  75327520000,
+  98792480000,
+  100234440000,
+  119195080000,
+  121136359999,
+  144519959999,
+  145650879999,
+  164185279999,
+  165251039998,
+  183277119998,
+  185261959998,
+  202513319998,
+  203937279997,
+  220850959997,
+  222482279997,
+  238267719997,
+  240252559997,
+  260445479997,
+  262122879997,
+  279949519997,
+  280991159997,
+  311784999997,
+  313700719997,
+  331922279997,
+  333692199997,
+  349385119997,
+  350600279997,
+  368020839997,
+  368901919997,
+  383613119996,
+  385009719996,
+  398674039996,
+  400593359995,
+  419336919995
+ ],
+ "chapterNames": [
+  "Unbound-01",
+  "Unbound-02",
+  "Unbound-03",
+  "Unbound-04",
+  "Unbound-05",
+  "Unbound-06",
+  "Unbound-07",
+  "Unbound-08",
+  "Unbound-09",
+  "Unbound-10",
+  "Unbound-11",
+  "Unbound-12",
+  "Unbound-13",
+  "Unbound-14",
+  "Unbound-15",
+  "Unbound-16",
+  "Unbound-17",
+  "Unbound-18",
+  "Unbound-19",
+  "Unbound-20",
+  "Unbound-21",
+  "Unbound-22",
+  "Unbound-23",
+  "Unbound-24",
+  "Unbound-25",
+  "Unbound-26",
+  "Unbound-27",
+  "Unbound-28",
+  "Unbound-29",
+  "Unbound-30",
+  "Unbound-31",
+  "Unbound-32",
+  "Unbound-33",
+  "Unbound-34",
+  "Unbound-35",
+  "Unbound-36",
+  "Unbound-37",
+  "Unbound-38",
+  "Unbound-39",
+  "Unbound-40",
+  "Unbound-41"
+ ],
+ "audnex": {
+  "asin": "B00Q78QR92",
+  "brandIntroDurationMs": 2043,
+  "brandOutroDurationMs": 5062,
+  "chapters": [
+   {
+    "lengthMs": 314816,
+    "startOffsetMs": 0,
+    "startOffsetSec": 0,
+    "title": "Chapter 1"
+   },
+   {
+    "lengthMs": 2125322,
+    "startOffsetMs": 314816,
+    "startOffsetSec": 315,
+    "title": "Chapter 2"
+   },
+   {
+    "lengthMs": 120094,
+    "startOffsetMs": 2440138,
+    "startOffsetSec": 2440,
+    "title": "Chapter 3"
+   },
+   {
+    "lengthMs": 2639226,
+    "startOffsetMs": 2560232,
+    "startOffsetSec": 2560,
+    "title": "Chapter 4"
+   },
+   {
+    "lengthMs": 193329,
+    "startOffsetMs": 5199458,
+    "startOffsetSec": 5199,
+    "title": "Chapter 5"
+   },
+   {
+    "lengthMs": 1991854,
+    "startOffsetMs": 5392787,
+    "startOffsetSec": 5393,
+    "title": "Chapter 6"
+   },
+   {
+    "lengthMs": 148840,
+    "startOffsetMs": 7384641,
+    "startOffsetSec": 7385,
+    "title": "Chapter 7"
+   },
+   {
+    "lengthMs": 2346423,
+    "startOffsetMs": 7533481,
+    "startOffsetSec": 7533,
+    "title": "Chapter 8"
+   },
+   {
+    "lengthMs": 144010,
+    "startOffsetMs": 9879904,
+    "startOffsetSec": 9880,
+    "title": "Chapter 9"
+   },
+   {
+    "lengthMs": 1895909,
+    "startOffsetMs": 10023914,
+    "startOffsetSec": 10024,
+    "title": "Chapter 10"
+   },
+   {
+    "lengthMs": 194026,
+    "startOffsetMs": 11919823,
+    "startOffsetSec": 11920,
+    "title": "Chapter 11"
+   },
+   {
+    "lengthMs": 2338110,
+    "startOffsetMs": 12113849,
+    "startOffsetSec": 12114,
+    "title": "Chapter 12"
+   },
+   {
+    "lengthMs": 112895,
+    "startOffsetMs": 14451959,
+    "startOffsetSec": 14452,
+    "title": "Chapter 13"
+   },
+   {
+    "lengthMs": 1853277,
+    "startOffsetMs": 14564854,
+    "startOffsetSec": 14565,
+    "title": "Chapter 14"
+   },
+   {
+    "lengthMs": 106440,
+    "startOffsetMs": 16418131,
+    "startOffsetSec": 16418,
+    "title": "Chapter 15"
+   },
+   {
+    "lengthMs": 1802426,
+    "startOffsetMs": 16524571,
+    "startOffsetSec": 16525,
+    "title": "Chapter 16"
+   },
+   {
+    "lengthMs": 198298,
+    "startOffsetMs": 18326997,
+    "startOffsetSec": 18327,
+    "title": "Chapter 17"
+   },
+   {
+    "lengthMs": 1725010,
+    "startOffsetMs": 18525295,
+    "startOffsetSec": 18525,
+    "title": "Chapter 18"
+   },
+   {
+    "lengthMs": 142199,
+    "startOffsetMs": 20250305,
+    "startOffsetSec": 20250,
+    "title": "Chapter 19"
+   },
+   {
+    "lengthMs": 1692456,
+    "startOffsetMs": 20392504,
+    "startOffsetSec": 20393,
+    "title": "Chapter 20"
+   },
+   {
+    "lengthMs": 162958,
+    "startOffsetMs": 22084960,
+    "startOffsetSec": 22085,
+    "title": "Chapter 21"
+   },
+   {
+    "lengthMs": 1578353,
+    "startOffsetMs": 22247918,
+    "startOffsetSec": 22248,
+    "title": "Chapter 22"
+   },
+   {
+    "lengthMs": 198252,
+    "startOffsetMs": 23826271,
+    "startOffsetSec": 23826,
+    "title": "Chapter 23"
+   },
+   {
+    "lengthMs": 2019161,
+    "startOffsetMs": 24024523,
+    "startOffsetSec": 24025,
+    "title": "Chapter 24"
+   },
+   {
+    "lengthMs": 167555,
+    "startOffsetMs": 26043684,
+    "startOffsetSec": 26044,
+    "title": "Chapter 25"
+   },
+   {
+    "lengthMs": 1782457,
+    "startOffsetMs": 26211239,
+    "startOffsetSec": 26211,
+    "title": "Chapter 26"
+   },
+   {
+    "lengthMs": 104025,
+    "startOffsetMs": 27993696,
+    "startOffsetSec": 27994,
+    "title": "Chapter 27"
+   },
+   {
+    "lengthMs": 3079198,
+    "startOffsetMs": 28097721,
+    "startOffsetSec": 28098,
+    "title": "Chapter 28"
+   },
+   {
+    "lengthMs": 191379,
+    "startOffsetMs": 31176919,
+    "startOffsetSec": 31177,
+    "title": "Chapter 29"
+   },
+   {
+    "lengthMs": 1821977,
+    "startOffsetMs": 31368298,
+    "startOffsetSec": 31368,
+    "title": "Chapter 30"
+   },
+   {
+    "lengthMs": 176797,
+    "startOffsetMs": 33190275,
+    "startOffsetSec": 33190,
+    "title": "Chapter 31"
+   },
+   {
+    "lengthMs": 1569065,
+    "startOffsetMs": 33367072,
+    "startOffsetSec": 33367,
+    "title": "Chapter 32"
+   },
+   {
+    "lengthMs": 121487,
+    "startOffsetMs": 34936137,
+    "startOffsetSec": 34936,
+    "title": "Chapter 33"
+   },
+   {
+    "lengthMs": 1741868,
+    "startOffsetMs": 35057624,
+    "startOffsetSec": 35058,
+    "title": "Chapter 34"
+   },
+   {
+    "lengthMs": 87911,
+    "startOffsetMs": 36799492,
+    "startOffsetSec": 36799,
+    "title": "Chapter 35"
+   },
+   {
+    "lengthMs": 1470938,
+    "startOffsetMs": 36887403,
+    "startOffsetSec": 36887,
+    "title": "Chapter 36"
+   },
+   {
+    "lengthMs": 139459,
+    "startOffsetMs": 38358341,
+    "startOffsetSec": 38358,
+    "title": "Chapter 37"
+   },
+   {
+    "lengthMs": 1366262,
+    "startOffsetMs": 38497800,
+    "startOffsetSec": 38498,
+    "title": "Chapter 38"
+   },
+   {
+    "lengthMs": 191704,
+    "startOffsetMs": 39864062,
+    "startOffsetSec": 39864,
+    "title": "Chapter 39"
+   },
+   {
+    "lengthMs": 1874175,
+    "startOffsetMs": 40055766,
+    "startOffsetSec": 40056,
+    "title": "Chapter 40"
+   },
+   {
+    "lengthMs": 182277,
+    "startOffsetMs": 41929941,
+    "startOffsetSec": 41930,
+    "title": "Chapter 41"
+   }
+  ],
+  "isAccurate": true,
+  "region": "us",
+  "runtimeLengthMs": 42112218,
+  "runtimeLengthSec": 42112,
+  "_region": "ca"
+ }
+}

@@ -1,0 +1,101 @@
+{
+ "book": "08.5 - The Purloined Poodle",
+ "asin": "B01J2G1K3I",
+ "measuredAt": "2026-10-09 live DB (jf.py sql, read-only)",
+ "runTimeTicks": 106356201250,
+ "firstFile": "/media/books/Kevin Hearne/08.5 - The Purloined Poodle/The Purloined Poodle Part 1 of 3.mp3",
+ "chapterStartsTicks": [
+  0,
+  35451980000,
+  70904221250
+ ],
+ "chapterNames": [
+  "The Purloined Poodle Part 1 of 3",
+  "The Purloined Poodle Part 2 of 3",
+  "The Purloined Poodle Part 3 of 3"
+ ],
+ "audnex": {
+  "asin": "B01J2G1K3I",
+  "brandIntroDurationMs": 1904,
+  "brandOutroDurationMs": 4969,
+  "chapters": [
+   {
+    "lengthMs": 19209,
+    "startOffsetMs": 0,
+    "startOffsetSec": 0,
+    "title": "Opening Credits"
+   },
+   {
+    "lengthMs": 1893047,
+    "startOffsetMs": 19209,
+    "startOffsetSec": 19,
+    "title": "Chapter 1: The Boxer"
+   },
+   {
+    "lengthMs": 769881,
+    "startOffsetMs": 1912256,
+    "startOffsetSec": 1912,
+    "title": "Chapter 2: The Man with the Big Salami"
+   },
+   {
+    "lengthMs": 2792200,
+    "startOffsetMs": 2682137,
+    "startOffsetSec": 2682,
+    "title": "Chapter 3: A Grisly (Not Gristly!) Discovery"
+   },
+   {
+    "lengthMs": 953226,
+    "startOffsetMs": 5474337,
+    "startOffsetSec": 5474,
+    "title": "Chapter 4: Wibbly-Wobbly Time Is the Best Time"
+   },
+   {
+    "lengthMs": 800949,
+    "startOffsetMs": 6427563,
+    "startOffsetSec": 6427,
+    "title": "Chapter 5: A Man of Questionable Grooming Habits"
+   },
+   {
+    "lengthMs": 1084047,
+    "startOffsetMs": 7228512,
+    "startOffsetSec": 7228,
+    "title": "Chapter 6: The Brazen English Setter Maneuver"
+   },
+   {
+    "lengthMs": 1640211,
+    "startOffsetMs": 8312559,
+    "startOffsetSec": 8312,
+    "title": "Chapter 7: Never Scoff at a Bad Omen"
+   },
+   {
+    "lengthMs": 352247,
+    "startOffsetMs": 9952770,
+    "startOffsetSec": 9952,
+    "title": "Chapter 8: The New Holmes and Watson"
+   },
+   {
+    "lengthMs": 242091,
+    "startOffsetMs": 10305017,
+    "startOffsetSec": 10305,
+    "title": "Epilogue"
+   },
+   {
+    "lengthMs": 57493,
+    "startOffsetMs": 10547108,
+    "startOffsetSec": 10547,
+    "title": "Acknowledgements"
+   },
+   {
+    "lengthMs": 31811,
+    "startOffsetMs": 10604601,
+    "startOffsetSec": 10604,
+    "title": "End Credits"
+   }
+  ],
+  "isAccurate": true,
+  "region": "us",
+  "runtimeLengthMs": 10636412,
+  "runtimeLengthSec": 10636,
+  "_region": "us"
+ }
+}
