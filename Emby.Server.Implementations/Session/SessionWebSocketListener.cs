@@ -231,8 +231,10 @@ namespace Emby.Server.Implementations.Session
                 {
                     await SendForceKeepAlive(webSocket).ConfigureAwait(false);
                 }
-                catch (Exception exception) when (exception is WebSocketException or ObjectDisposedException or OperationCanceledException)
+                catch (Exception exception)
                 {
+                    // This runs from an async void timer handler, where anything that escapes takes the whole server down.
+                    // Whatever went wrong, the connection counts as lost.
                     _logger.LogInformation(exception, "Error sending ForceKeepAlive message to WebSocket.");
                     lost.Add(webSocket);
                 }

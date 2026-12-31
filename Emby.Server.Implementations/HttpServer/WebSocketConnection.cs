@@ -37,6 +37,15 @@ namespace Emby.Server.Implementations.HttpServer
         /// </summary>
         private readonly WebSocket _socket;
 
+        /// <summary>
+        /// Lets one send through at a time, which is all a WebSocket allows: a broadcast meeting the keep-alive timer
+        /// would otherwise throw <see cref="InvalidOperationException"/>. Never disposed, on purpose: senders can still be
+        /// queued on it when the connection is torn down and would wait forever, and it holds nothing unmanaged.
+        /// </summary>
+#pragma warning disable CA2213 // Never disposed, see above
+        private readonly SemaphoreSlim _sendLock = new(1, 1);
+#pragma warning restore CA2213
+
         private bool _disposed = false;
 
         /// <summary>
@@ -102,14 +111,27 @@ namespace Emby.Server.Implementations.HttpServer
         public async Task SendAsync(OutboundWebSocketMessage message, CancellationToken cancellationToken)
         {
             var json = JsonSerializer.SerializeToUtf8Bytes(message, _jsonOptions);
-            await _socket.SendAsync(json, WebSocketMessageType.Text, true, cancellationToken).ConfigureAwait(false);
+            await SendBytesAsync(json, cancellationToken).ConfigureAwait(false);
         }
 
         /// <inheritdoc />
         public async Task SendAsync<T>(OutboundWebSocketMessage<T> message, CancellationToken cancellationToken)
         {
             var json = JsonSerializer.SerializeToUtf8Bytes(message, _jsonOptions);
-            await _socket.SendAsync(json, WebSocketMessageType.Text, true, cancellationToken).ConfigureAwait(false);
+            await SendBytesAsync(json, cancellationToken).ConfigureAwait(false);
+        }
+
+        private async Task SendBytesAsync(byte[] json, CancellationToken cancellationToken)
+        {
+            await _sendLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                await _socket.SendAsync(json, WebSocketMessageType.Text, true, cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                _sendLock.Release();
+            }
         }
 
         /// <inheritdoc />
