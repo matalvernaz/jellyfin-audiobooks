@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using Jellyfin.Api.Constants;
 using Jellyfin.Data;
 using Jellyfin.Data.Enums;
 using Jellyfin.Database.Implementations.Entities;
@@ -25,6 +26,7 @@ using MediaBrowser.Controller.Trickplay;
 using MediaBrowser.Model.Dto;
 using MediaBrowser.Model.Entities;
 using MediaBrowser.Model.Querying;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Book = MediaBrowser.Controller.Entities.Book;
 using Episode = MediaBrowser.Controller.Entities.TV.Episode;
@@ -126,6 +128,7 @@ namespace Emby.Server.Implementations.Dto
 
         private readonly ITrickplayManager _trickPlayManager;
         private readonly IChapterManager _chapterManager;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
         public DtoService(
             ILogger<DtoService> logger,
@@ -138,7 +141,8 @@ namespace Emby.Server.Implementations.Dto
             IMediaSourceManager mediaSourceManager,
             Lazy<ILiveTvManager> livetvManagerFactory,
             ITrickplayManager trickPlayManager,
-            IChapterManager chapterManager)
+            IChapterManager chapterManager,
+            IHttpContextAccessor httpContextAccessor)
         {
             _logger = logger;
             _libraryManager = libraryManager;
@@ -151,9 +155,18 @@ namespace Emby.Server.Implementations.Dto
             _livetvManagerFactory = livetvManagerFactory;
             _trickPlayManager = trickPlayManager;
             _chapterManager = chapterManager;
+            _httpContextAccessor = httpContextAccessor;
         }
 
         private ILiveTvManager LivetvManager => _livetvManagerFactory.Value;
+
+        /// <summary>
+        /// Gets a value indicating whether an administrator, or a program with an API key, is asking. False outside a request.
+        /// </summary>
+        /// <remarks>
+        /// The caller, never the user the details are for: an administrator can ask for somebody else's view of an item.
+        /// </remarks>
+        private bool AdministratorIsAsking => _httpContextAccessor.HttpContext?.User.IsInRole(UserRoles.Administrator) ?? false;
 
         /// <inheritdoc />
         public IReadOnlyList<BaseItemDto> GetBaseItemDtos(
@@ -1340,7 +1353,9 @@ namespace Emby.Server.Implementations.Dto
 
             if (options.ContainsField(ItemFields.ProviderIds))
             {
-                dto.ProviderIds = item.ProviderIds;
+                dto.ProviderIds = AdministratorIsAsking && !options.SharedWithOthers
+                    ? item.ProviderIds
+                    : PrivateProviderIds.WithoutAddresses(item.ProviderIds);
             }
 
             dto.RunTimeTicks = item.RunTimeTicks;

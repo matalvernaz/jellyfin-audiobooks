@@ -47,6 +47,7 @@ public sealed class UserDataDuringPlaybackTests : IAsyncDisposable
     private readonly Guid _otherBookId = Guid.NewGuid();
     private string? _sessionId;
     private long? _announcedStopTicks;
+    private DtoOptions? _playingItemOptions;
 
     public UserDataDuringPlaybackTests()
     {
@@ -73,6 +74,7 @@ public sealed class UserDataDuringPlaybackTests : IAsyncDisposable
         var dtoService = new Mock<IDtoService>();
         dtoService
             .Setup(d => d.GetBaseItemDto(It.IsAny<BaseItem>(), It.IsAny<DtoOptions>(), It.IsAny<User?>(), It.IsAny<BaseItem?>()))
+            .Callback<BaseItem, DtoOptions, User?, BaseItem?>((_, options, _, _) => _playingItemOptions = options)
             .Returns<BaseItem, DtoOptions, User?, BaseItem?>((item, _, _, _) => new BaseItemDto { Id = item.Id, Name = item.Name });
         var eventManager = new Mock<IEventManager>();
         eventManager
@@ -100,6 +102,15 @@ public sealed class UserDataDuringPlaybackTests : IAsyncDisposable
     {
         await _sessionManager.DisposeAsync();
         await _connection.DisposeAsync();
+    }
+
+    /// <summary>A session's playing item is read by other people, so it is built for them and not for whoever pressed Play.</summary>
+    [Fact]
+    public async Task ThePlayingItemIsBuiltForOthersToRead()
+    {
+        await ReportStart();
+
+        Assert.True(_playingItemOptions?.SharedWithOthers);
     }
 
     [Fact]

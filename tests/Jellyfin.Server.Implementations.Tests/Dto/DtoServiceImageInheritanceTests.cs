@@ -472,6 +472,7 @@ public class DtoServiceImageInheritanceTests
             mediaSourceManager.Object,
             new Lazy<ILiveTvManager>(() => liveTvManager.Object),
             trickPlayManager.Object,
-            chapterManager.Object);
+            chapterManager.Object,
+            new Microsoft.AspNetCore.Http.HttpContextAccessor());
     }
 }

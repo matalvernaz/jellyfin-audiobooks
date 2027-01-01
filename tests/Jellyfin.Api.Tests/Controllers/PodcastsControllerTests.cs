@@ -368,6 +368,28 @@ public sealed class PodcastsControllerTests
     }
 
     [Fact]
+    public async Task AListenersAskIsAnsweredWithoutAnAddress()
+    {
+        var answer = await AnswerToAnAsk(keyholder: false);
+
+        Assert.Equal(_podcast.Id, answer.ItemId);
+        Assert.Equal("Mine", answer.Name);
+        Assert.Null(answer.FeedUrl);
+        Assert.Empty(answer.Feeds);
+        Assert.Empty(answer.Routes);
+        Assert.Null(answer.LastError);
+    }
+
+    [Fact]
+    public async Task AKeyholdersAskIsAnsweredInFull()
+    {
+        var answer = await AnswerToAnAsk(keyholder: true);
+
+        Assert.Equal(DonorFeed, answer.FeedUrl);
+        Assert.Single(answer.Feeds);
+    }
+
+    [Fact]
     public void AnImportIsReadAsTheCaller()
     {
         var answer = Controller(keyholder: false).GetPodcastImport("abc");
@@ -493,6 +515,16 @@ public sealed class PodcastsControllerTests
             ? throw new ArgumentException("Guid can't be empty", nameof(id))
             : Array.Find(accounts, account => account.Id.Equals(id)));
         return users.Object;
+    }
+
+    private async Task<PodcastFetchStatus> AnswerToAnAsk(bool keyholder)
+    {
+        _fetcher.Setup(x => x.AskForAsync(_podcast, It.IsAny<IReadOnlyList<PodcastWantedEntry>>(), _caller, keyholder, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(FullStatus());
+
+        var answer = await Controller(keyholder).FetchPodcastNow(_podcast.Id, new PodcastFetchRequest { Entries = new[] { new PodcastWantedEntry { Id = "g1" } } });
+
+        return Assert.IsType<PodcastFetchStatus>(Assert.IsType<AcceptedResult>(answer).Value);
     }
 
     private PodcastFetchStatus FullStatus() => new()

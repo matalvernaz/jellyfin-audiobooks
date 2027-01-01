@@ -519,7 +519,7 @@ public class PodcastsController : BaseJellyfinApiController
     /// </summary>
     /// <param name="itemId">The podcast's item id.</param>
     /// <param name="request">Entries to fetch whatever the podcast's order says. A listener who is not an administrator must name 1 to 10, without folders or names.</param>
-    /// <response code="202">The fetch was started.</response>
+    /// <response code="202">The fetch was started. Asking for particular entries answers with the podcast's status, for a listener without its feeds, routes and errors.</response>
     /// <response code="400">An entry is in none of the podcast's feeds or is here already, its folder or name cannot be used, or a listener's request names too many entries, a folder or name, or an entry a rule keeps out.</response>
     /// <response code="403">A listener who is not an administrator named no entries.</response>
     /// <response code="404">No podcast the caller can see has that id.</response>
@@ -570,7 +570,8 @@ public class PodcastsController : BaseJellyfinApiController
 
             try
             {
-                return Accepted(await _fetcher.AskForAsync(podcast, entries, User.GetUserId(), administrator, HttpContext.RequestAborted).ConfigureAwait(false));
+                var status = await _fetcher.AskForAsync(podcast, entries, User.GetUserId(), administrator, HttpContext.RequestAborted).ConfigureAwait(false);
+                return Accepted(administrator ? status : ForListener(status));
             }
             catch (ArgumentException ex)
             {

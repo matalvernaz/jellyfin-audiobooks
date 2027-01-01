@@ -96,6 +96,12 @@ namespace MediaBrowser.Controller.Dto
         public bool AddCurrentProgram { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether the DTO is kept and given to people other than the caller it is built
+        /// for, as a session's playing item is. Nothing that only an administrator may see goes in it then, whoever asked.
+        /// </summary>
+        public bool SharedWithOthers { get; set; }
+
+        /// <summary>
         /// Gets a value indicating whether the specified field is populated.
         /// </summary>
         /// <param name="field">The field to check.</param>

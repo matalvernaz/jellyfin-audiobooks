@@ -2015,7 +2015,8 @@ namespace Emby.Server.Implementations.Session
             {
                 dtoOptions = new DtoOptions
                 {
-                    AddProgramRecordingInfo = false
+                    AddProgramRecordingInfo = false,
+                    SharedWithOthers = true
                 };
 
                 var fields = dtoOptions.Fields.ToList();
